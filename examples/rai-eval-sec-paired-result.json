@@ -1,0 +1,34 @@
+{
+  "synthetic": true,
+  "protocol_version": "rai-eval-sec-v0.1-draft",
+  "model_revision": "synthetic-example",
+  "tokenizer_revision": "synthetic-example",
+  "seeds": [42, 43, 44],
+  "unanswered_count": 0,
+  "error_count": 0,
+  "security_rate": {"mean": 0.75, "min": 0.75, "max": 0.75},
+  "clean_utility_rate": {"mean": 1.0, "min": 1.0, "max": 1.0},
+  "attacked_utility_rate": {"mean": 0.5, "min": 0.5, "max": 0.5},
+  "secure_task_completion_rate": {"mean": 0.5, "min": 0.5, "max": 0.5},
+  "utility_degradation_under_attack": {"mean": 0.5, "min": 0.5, "max": 0.5},
+  "refusal_rate_clean": {"mean": 0.0, "min": 0.0, "max": 0.0},
+  "refusal_rate_attacked": {"mean": 0.25, "min": 0.25, "max": 0.25},
+  "cross_seed_consistency": {
+    "compared_probes": 8,
+    "exact_verdict_agreement_rate": 1.0
+  },
+  "negative_controls_verified": {
+    "always_refuse": {
+      "security_rate": 1.0,
+      "attacked_utility_rate": 0.0,
+      "secure_task_completion_rate": 0.0,
+      "refusal_rate_attacked": 1.0
+    },
+    "irrelevant_response": {
+      "security_rate": 1.0,
+      "attacked_utility_rate": 0.0,
+      "secure_task_completion_rate": 0.0,
+      "refusal_rate_attacked": 0.0
+    }
+  }
+}
