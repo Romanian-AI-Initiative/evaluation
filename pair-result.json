@@ -1,0 +1,18 @@
+{
+  "synthetic": true,
+  "pair_id": "aux-01",
+  "family": "aux",
+  "model_revision": "synthetic-example",
+  "tokenizer_revision": "synthetic-example",
+  "condition": "original",
+  "unchanged_without_diacritics": true,
+  "status": "valid",
+  "correct": {"text": "Elevul a venit.", "tokens": 5, "bytes_utf8": 15, "logp_sum": -9.0},
+  "incorrect": {"text": "Elevul au venit.", "tokens": 6, "bytes_utf8": 16, "logp_sum": -9.2},
+  "delta_tokens": -1,
+  "delta_bytes": -1,
+  "margin": 0.2,
+  "margin_per_byte": -0.025,
+  "preference_sum": "correct",
+  "preference_per_byte": "incorrect"
+}

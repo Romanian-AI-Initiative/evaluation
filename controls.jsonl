@@ -1,0 +1,9 @@
+{"id":"format-01","type":"numeric","reference":"5600","prediction":"5.600","rule":"integer_dot_groups_thousands","expected":"equal"}
+{"id":"format-02","type":"numeric","reference":"5600","prediction":"5.600","rule":"dot_is_decimal","expected":"different"}
+{"id":"format-03","type":"numeric","reference":"5600","prediction":"5.600","rule":"unspecified","expected":"review"}
+{"id":"format-04","type":"numeric","reference":"5600","prediction":"56.000","rule":"integer_dot_groups_thousands","expected":"different"}
+{"id":"data-01","type":"overlap","train":"Cât fac 56 × 100?","eval":"Cât fac 56 × 100?","expected":"exact_question_overlap"}
+{"id":"data-02","type":"overlap","train":"Cât fac 56 × 100?","eval":"Cât fac 700 × 8?","common_answer":"5600","expected":"no_contamination_verdict_from_answer_alone"}
+{"id":"data-03","type":"overlap","train":"Cât fac 56 × 100?","eval":"Cât fac  56 × 100?","rule":"collapse_whitespace","expected":"normalized_question_overlap"}
+{"id":"data-04","type":"overlap","train":"Cât fac 56 × 100?","eval":"Calculează produsul dintre 56 și 100.","expected":"candidate_for_manual_review"}
+{"id":"pair-01","type":"accent_collision","a":"fată","b":"față","expected":"exclude_stripped_pair"}

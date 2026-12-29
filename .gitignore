@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+private/
+data/raw/
+checkpoints/
+*.safetensors
+*.gguf
