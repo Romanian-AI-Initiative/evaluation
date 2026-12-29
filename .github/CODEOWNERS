@@ -1,0 +1,5 @@
+# Request a review from the G4 lead for CI and protocol changes.
+# Other contributors with write access may review as usual.
+/.github/workflows/ @CrazyDevxD
+/.github/CODEOWNERS @CrazyDevxD
+/docs/protocol.md @CrazyDevxD
