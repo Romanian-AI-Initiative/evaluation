@@ -11,6 +11,9 @@ STRIP = str.maketrans("ăâîșțĂÂÎȘȚ", "aaistAAIST")
 PAIR = {"id": "x", "family": "x", "a": "Da.", "b": "Nuu.", "correct": "a",
         "review": {"original": "valid"}}
 
+# Correct column agreed at review. Add each new pair here as well as in pairs.jsonl.
+LABELS = {"acord-01": "a", "acord-02": "b"}
+
 
 def fake_observe(text):
     return [1, 2], ([-1.0, -2.0] if text == "Da." else [-1.0, -4.0])
@@ -71,7 +74,9 @@ class ScoringTests(unittest.TestCase):
 class PairFileTests(unittest.TestCase):
     def test_pairs(self):
         families = defaultdict(list)
-        for p in read_pairs(ROOT / "minimal_pairs/pairs.jsonl"):
+        pairs = read_pairs(ROOT / "minimal_pairs/pairs.jsonl")
+        self.assertEqual({p["id"]: p["correct"] for p in pairs}, LABELS)
+        for p in pairs:
             with self.subTest(pair=p["id"]):
                 a, b = p["a"], p["b"]
                 self.assertEqual((a, b), (normalize(a), normalize(b)))

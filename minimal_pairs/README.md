@@ -27,11 +27,11 @@ uv venv --python 3.12 .venv && source .venv/bin/activate
 uv pip install -r minimal_pairs/requirements.txt
 
 python -m minimal_pairs.score minimal_pairs/calibration.jsonl private/calibration.json
-python -m minimal_pairs.score minimal_pairs/pairs.jsonl private/pairs.json --allow-pending
-python -m minimal_pairs.score minimal_pairs/pairs.jsonl private/pairs-swap.json --allow-pending --swap
+python -m minimal_pairs.score minimal_pairs/pairs.jsonl private/pairs.json
+python -m minimal_pairs.score minimal_pairs/pairs.jsonl private/pairs-swap.json --swap
 ```
 
-`--only ID` rulează o singură pereche. Fără `--allow-pending`, perechile neconfirmate rămân nerulate. Fișierele de ieșire existente nu se suprascriu.
+`--only ID` rulează o singură pereche. Perechile neconfirmate rămân nerulate. Adăugați `--allow-pending` pentru o rulare provizorie. Fișierele de ieșire existente nu se suprascriu.
 
 ## Scorare
 
