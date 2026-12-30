@@ -2,6 +2,10 @@
 
 Pornim de la [protocolul v0.2](../docs/protocol.md) și de la cele două contexte în oglindă din secțiunea 1. Controlul lexical provine din [controls.jsonl](../examples/controls.jsonl). Toate trei verifică implementarea. Pentru estimarea efectului diacriticelor avem nevoie de perechile validate din [#2](https://github.com/Romanian-AI-Initiative/evaluation/issues/2).
 
+## Primele două perechi validate din #2
+
+[Rezultatele pe CPU și Colab T4](results/acord/README.md) acoperă acordul la singular și plural. Ambele modele au preferat forma corectă cu și fără diacritice. Eliminarea diacriticelor a redus marja în toate cele patru comparații pe fiecare sistem, după ambele reguli de scorare.
+
 ## Rezultatele pilotului local
 
 Am rulat ambele modele pe CPU, cu ponderi BF16. Fiecare a preferat „Elevul a venit.” și „Elevii au venit.” prin ambele metode. Am repetat independent aceleași texte în condiția fără diacritice. Pentru fiecare model, toate log-probabilitățile s-au reprodus exact. Qwen a dat aceleași scoruri și în proba inițială pe primul ID. „fată” și „față” nu au o etichetă unică în izolare și ambele devin „fata”. Le-am exclus înainte de inferență.

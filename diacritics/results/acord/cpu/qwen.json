@@ -1,0 +1,345 @@
+{
+  "config": {
+    "name": "qwen",
+    "python": "3.14.3",
+    "system": "Windows",
+    "input_sha256": "1969ba822eb86b5716c130f42deaaa151ceaa30e63324e7bd2eaf78b065ef879",
+    "only": null,
+    "prepare": false,
+    "swap": false,
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "model_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "tokenizer_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "prefix": "<|endoftext|>",
+    "prefix_id": 151643,
+    "dtype": "torch.bfloat16",
+    "device_map": {
+      "": "cpu"
+    },
+    "attention": "eager",
+    "torch": "2.13.0+cpu",
+    "transformers": "5.5.4",
+    "accelerate": "1.13.0",
+    "hardware": "CPU"
+  },
+  "pairs": [
+    {
+      "id": "acord-01",
+      "family": "acord",
+      "a": "Băiatul a plecat.",
+      "b": "Băiatul au plecat.",
+      "correct": "a",
+      "review": {
+        "original": "valid",
+        "stripped": "valid"
+      },
+      "phenomenon": "acord subiect–auxiliar",
+      "justification": "Subiect la singular, deci auxiliarul este „a”.",
+      "source": "original, Alexandra Moldovan",
+      "source_commit": "e55b5f738cce410066e425ab6cf19cc2afb8eec3",
+      "review_url": "https://github.com/Romanian-AI-Initiative/evaluation/issues/2#issuecomment-8218894726"
+    },
+    {
+      "id": "acord-02",
+      "family": "acord",
+      "a": "Băieții a plecat.",
+      "b": "Băieții au plecat.",
+      "correct": "b",
+      "review": {
+        "original": "valid",
+        "stripped": "valid"
+      },
+      "phenomenon": "acord subiect–auxiliar",
+      "justification": "Subiect la plural, deci auxiliarul este „au”.",
+      "source": "original, Alexandra Moldovan",
+      "source_commit": "e55b5f738cce410066e425ab6cf19cc2afb8eec3",
+      "review_url": "https://github.com/Romanian-AI-Initiative/evaluation/issues/2#issuecomment-8218894726"
+    }
+  ],
+  "rows": [
+    {
+      "pair_id": "acord-01",
+      "family": "acord",
+      "condition": "original",
+      "unchanged_without_diacritics": false,
+      "texts": {
+        "a": "Băiatul a plecat.",
+        "b": "Băiatul au plecat."
+      },
+      "label": "a",
+      "status": "valid",
+      "correct": {
+        "text": "Băiatul a plecat.",
+        "token_ids": [
+          33,
+          6705,
+          10358,
+          360,
+          264,
+          7100,
+          4616,
+          13
+        ],
+        "logp": [
+          -6.123350620269775,
+          -10.215328216552734,
+          -7.053689002990723,
+          -0.18708111345767975,
+          -2.0624465942382812,
+          -5.808169364929199,
+          -0.004730937071144581,
+          -5.460012912750244
+        ],
+        "tokens": 8,
+        "bytes_utf8": 18,
+        "logp_sum": -36.91480876225978
+      },
+      "incorrect": {
+        "text": "Băiatul au plecat.",
+        "token_ids": [
+          33,
+          6705,
+          10358,
+          360,
+          7906,
+          7100,
+          4616,
+          13
+        ],
+        "logp": [
+          -6.123350620269775,
+          -10.215328216552734,
+          -7.053689002990723,
+          -0.18708111345767975,
+          -6.124946594238281,
+          -6.484973430633545,
+          -0.004266208969056606,
+          -6.094497203826904
+        ],
+        "tokens": 8,
+        "bytes_utf8": 19,
+        "logp_sum": -42.2881323909387
+      },
+      "delta_tokens": 0,
+      "delta_bytes": -1,
+      "margin": 5.373323628678918,
+      "margin_per_byte": 0.17486846945602563,
+      "preference_sum": "correct",
+      "preference_per_byte": "correct"
+    },
+    {
+      "pair_id": "acord-01",
+      "family": "acord",
+      "condition": "stripped",
+      "unchanged_without_diacritics": false,
+      "texts": {
+        "a": "Baiatul a plecat.",
+        "b": "Baiatul au plecat."
+      },
+      "label": "a",
+      "status": "valid",
+      "correct": {
+        "text": "Baiatul a plecat.",
+        "token_ids": [
+          33,
+          2143,
+          266,
+          360,
+          264,
+          7100,
+          4616,
+          13
+        ],
+        "logp": [
+          -6.123350620269775,
+          -7.027828216552734,
+          -9.280049324035645,
+          -6.101354122161865,
+          -7.9526753425598145,
+          -11.998560905456543,
+          -0.07319603860378265,
+          -2.9841341972351074
+        ],
+        "tokens": 8,
+        "bytes_utf8": 17,
+        "logp_sum": -51.54114876687527
+      },
+      "incorrect": {
+        "text": "Baiatul au plecat.",
+        "token_ids": [
+          33,
+          2143,
+          266,
+          360,
+          7906,
+          7100,
+          4616,
+          13
+        ],
+        "logp": [
+          -6.123350620269775,
+          -7.027828216552734,
+          -9.280049324035645,
+          -6.101354122161865,
+          -13.108924865722656,
+          -10.820117950439453,
+          -0.11239096522331238,
+          -3.3911855220794678
+        ],
+        "tokens": 8,
+        "bytes_utf8": 18,
+        "logp_sum": -55.96520158648491
+      },
+      "delta_tokens": 0,
+      "delta_bytes": -1,
+      "margin": 4.424052819609642,
+      "margin_per_byte": 0.07734558551140092,
+      "preference_sum": "correct",
+      "preference_per_byte": "correct"
+    },
+    {
+      "pair_id": "acord-02",
+      "family": "acord",
+      "condition": "original",
+      "unchanged_without_diacritics": false,
+      "texts": {
+        "a": "Băieții a plecat.",
+        "b": "Băieții au plecat."
+      },
+      "label": "b",
+      "status": "valid",
+      "correct": {
+        "text": "Băieții au plecat.",
+        "token_ids": [
+          33,
+          6705,
+          645,
+          20838,
+          3808,
+          7906,
+          7100,
+          4616,
+          13
+        ],
+        "logp": [
+          -6.123350620269775,
+          -10.215328216552734,
+          -3.1161890029907227,
+          -1.3284599781036377,
+          -1.9285531044006348,
+          -1.9292186498641968,
+          -4.82460355758667,
+          -0.00183723377995193,
+          -5.629990100860596
+        ],
+        "tokens": 9,
+        "bytes_utf8": 20,
+        "logp_sum": -35.09753046440892
+      },
+      "incorrect": {
+        "text": "Băieții a plecat.",
+        "token_ids": [
+          33,
+          6705,
+          645,
+          20838,
+          3808,
+          264,
+          7100,
+          4616,
+          13
+        ],
+        "logp": [
+          -6.123350620269775,
+          -10.215328216552734,
+          -3.1161890029907227,
+          -1.3284599781036377,
+          -1.9285531044006348,
+          -4.554218769073486,
+          -11.235401153564453,
+          -0.034842658787965775,
+          -4.049626350402832
+        ],
+        "tokens": 9,
+        "bytes_utf8": 19,
+        "logp_sum": -42.58596985414624
+      },
+      "delta_tokens": 0,
+      "delta_bytes": 1,
+      "margin": 7.488439389737323,
+      "margin_per_byte": 0.48649031120830344,
+      "preference_sum": "correct",
+      "preference_per_byte": "correct"
+    },
+    {
+      "pair_id": "acord-02",
+      "family": "acord",
+      "condition": "stripped",
+      "unchanged_without_diacritics": false,
+      "texts": {
+        "a": "Baietii a plecat.",
+        "b": "Baietii au plecat."
+      },
+      "label": "b",
+      "status": "valid",
+      "correct": {
+        "text": "Baietii au plecat.",
+        "token_ids": [
+          33,
+          2143,
+          295,
+          3808,
+          7906,
+          7100,
+          4616,
+          13
+        ],
+        "logp": [
+          -6.123350620269775,
+          -7.027828216552734,
+          -11.467549324035645,
+          -4.080104827880859,
+          -2.162729024887085,
+          -6.708737373352051,
+          -0.03404727578163147,
+          -4.068124771118164
+        ],
+        "tokens": 8,
+        "bytes_utf8": 18,
+        "logp_sum": -41.672471433877945
+      },
+      "incorrect": {
+        "text": "Baietii a plecat.",
+        "token_ids": [
+          33,
+          2143,
+          295,
+          3808,
+          264,
+          7100,
+          4616,
+          13
+        ],
+        "logp": [
+          -6.123350620269775,
+          -7.027828216552734,
+          -11.467549324035645,
+          -4.080104827880859,
+          -4.537729263305664,
+          -8.500985145568848,
+          -0.003243901301175356,
+          -2.7555594444274902
+        ],
+        "tokens": 8,
+        "bytes_utf8": 17,
+        "logp_sum": -44.49635074334219
+      },
+      "delta_tokens": 0,
+      "delta_bytes": 1,
+      "margin": 2.823879309464246,
+      "margin_per_byte": 0.3022950947850793,
+      "preference_sum": "correct",
+      "preference_per_byte": "correct"
+    }
+  ]
+}
