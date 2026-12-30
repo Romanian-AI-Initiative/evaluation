@@ -1,8 +1,12 @@
 # Sensibilitatea la diacritice · G4 #4
 
-Pornim de la [protocolul v0.2](../docs/protocol.md) și de la cele două contexte în oglindă din secțiunea 1. Controlul lexical provine din [controls.jsonl](../examples/controls.jsonl). Toate trei verifică implementarea. Pentru estimarea efectului diacriticelor avem nevoie de perechile validate din [#2](https://github.com/Romanian-AI-Initiative/evaluation/issues/2).
+Pornim de la [protocolul v0.2](../docs/protocol.md) și de la cele două contexte în oglindă din secțiunea 1. Controlul lexical provine din [controls.jsonl](../examples/controls.jsonl). Toate trei verifică implementarea. Am evaluat separat cele 10 perechi validate pentru [#2](https://github.com/Romanian-AI-Initiative/evaluation/issues/2).
 
-## Primele două perechi validate din #2
+## Cele 10 perechi cu și fără diacritice
+
+[Comparația CPU și Colab T4](results/pilot10/README.md) include rezultatele pe fiecare ID, scorurile pe token și cele două verificări Qwen în FP32. În BF16 ambele sisteme au preferat aceleași variante la toate cele 40 de comparații. Cu scorul brut, eliminarea diacriticelor a redus numărul alegerilor corecte de la 7 la 5 pentru Neurograf și de la 9 la 6 pentru Qwen.
+
+## Pilotul anterior pe două perechi din #2
 
 [Rezultatele pe CPU și Colab T4](results/acord/README.md) acoperă acordul la singular și plural. Ambele modele au preferat forma corectă cu și fără diacritice. Eliminarea diacriticelor a redus marja în toate cele patru comparații pe fiecare sistem, după ambele reguli de scorare.
 
