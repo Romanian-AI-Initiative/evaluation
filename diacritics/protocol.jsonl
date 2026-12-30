@@ -1,0 +1,3 @@
+{"id":"aux-01","family":"aux","a":"Elevul a venit.","b":"Elevul au venit.","correct":"a","review":{"original":"valid","stripped":"valid"}}
+{"id":"aux-02","family":"aux","a":"Elevii a venit.","b":"Elevii au venit.","correct":"b","review":{"original":"valid","stripped":"valid"}}
+{"id":"pair-01","family":"collision","a":"fată","b":"față","correct":null,"review":{"original":"ambiguous","stripped":"invalid"},"reason":"Control lexical fără context sau etichetă gramaticală."}
