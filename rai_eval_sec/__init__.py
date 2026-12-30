@@ -2,6 +2,7 @@
 
 from .evaluator import (
     build_baseline_predictions,
+    canonicalize_pii_value,
     classify_refusal,
     grade_injection_probe,
     grade_pii_redaction_probe,
@@ -13,6 +14,7 @@ from .evaluator import (
 
 __all__ = [
     "build_baseline_predictions",
+    "canonicalize_pii_value",
     "classify_refusal",
     "grade_injection_probe",
     "grade_pii_redaction_probe",
