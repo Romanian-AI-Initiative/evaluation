@@ -43,6 +43,12 @@ def read_pairs(path):
     return pairs
 
 
+def swap(pair):
+    """Keep the grammatical label attached to its text when exchanging A and B."""
+    label = {"a": "b", "b": "a", None: None}[pair["correct"]]
+    return dict(pair, a=pair["b"], b=pair["a"], correct=label)
+
+
 def prepare(p):
     original = {k: unicodedata.normalize("NFC", p[k]).translate(CEDILLA) for k in SIDES}
     stripped = {k: value.translate(ROMANIAN) for k, value in original.items()}
@@ -115,16 +121,19 @@ def main():
     parser.add_argument("--model", choices=MODELS, required=True)
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     parser.add_argument("--only")
+    parser.add_argument("--swap", action="store_true", help="Reverse A/B before independent scoring")
     parser.add_argument("--prepare", action="store_true")
     args = parser.parse_args()
     pairs = read_pairs(args.pairs)
+    if args.swap:
+        pairs = [swap(pair) for pair in pairs]
     if args.only and args.only not in {p["id"] for p in pairs}:
         parser.error("Unknown pair ID")
     if args.output.exists():
         parser.error("Choose a new output file")
     metadata = dict(name=args.model, python=platform.python_version(), system=platform.system(),
                     input_sha256=hashlib.sha256(args.pairs.read_bytes()).hexdigest(),
-                    only=args.only, prepare=args.prepare)
+                    only=args.only, prepare=args.prepare, swap=args.swap)
     observe = None
     if not args.prepare:
         try:
@@ -135,7 +144,7 @@ def main():
             metadata["load_error"] = type(error).__name__
     rows = run(pairs, observe, args.only)
     args.output.parent.mkdir(exist_ok=True, parents=True)
-    with args.output.open("x", encoding="utf-8") as out:
+    with args.output.open("x", encoding="utf-8", newline="\n") as out:
         json.dump(dict(config=metadata, pairs=pairs, rows=rows), out, ensure_ascii=False,
                   allow_nan=False, indent=2)
     for row in rows:

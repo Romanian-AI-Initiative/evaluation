@@ -8,6 +8,8 @@ Am rulat ambele modele pe CPU, cu ponderi BF16. Fiecare a preferat „Elevul a v
 
 În [raportul protocolului](results/protocol.md), numitorul pentru efectul diacriticelor este zero. Am rulat separat un [control tehnic sintetic](results/tech.jsonl) cu text modificat pentru a verifica întregul flux. [Raportul acestui control](results/tech.md) urmărește o singură pereche. Datele brute și log-probabilitățile pe token se află în fișierele JSON alăturate.
 
+În [verificarea pe tokeni și în ordine inversă](results/audit.md) urmărim separat auxiliarul, verbul și punctul final. Datele rerulării B/A sunt în [swapped](results/swapped/).
+
 ### Caz pentru verificarea independentă a scorării
 
 În [datele Qwen](results/tech-qwen.json), pentru „Fetita a venit.” și „Fetita au venit.”, ambele texte au câte 7 tokeni. Varianta corectă are 15 bytes, iar cealaltă 16. Din aceleași log-probabilități obținem:
