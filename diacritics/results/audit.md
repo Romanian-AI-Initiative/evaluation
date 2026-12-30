@@ -36,6 +36,19 @@ La Qwen, fără diacritice, „Fetita a venit.” are 15 bytes, iar „Fetita au
 
 Prefixul comun „Fetita” are același scor brut în ambele variante, aproximativ −23,5782. După normalizare contribuie cu −23,5782 × (1/15 − 1/16). Această contribuție și continuarea depășesc avantajul auxiliarului. Rezultatul descrie o singură pereche sintetică. Pentru a estima frecvența inversărilor așteptăm perechile validate din #2.
 
+### Ce preferă modelul după subiect și cât contează punctul final
+
+Am comparat direct log-probabilitățile tokenilor `␠a` și `␠au` după același subiect. În fiecare pereche am verificat că prefixul are exact aceiași tokeni și aceleași scoruri. Am recalculat apoi scorul propoziției până la ultimul token din „venit”. Punctul este un token separat în toate cele patru cazuri. Am eliminat atât scorul lui, cât și un byte din lungimea fiecărei variante.
+
+| Model | Subiect | Doar „a” minus „au” (nats) | Propoziția fără punct (nats) | Fără punct (nats/byte) |
+|---|---|---:|---:|---:|
+| Qwen | Fetița | +3,969 | +2,739 | +0,0236 |
+| Qwen | Fetita | +3,641 | +1,267 | −0,0866 |
+| Neurograf | Fetița | +15,328 | +15,085 | +0,6610 |
+| Neurograf | Fetita | +12,797 | +14,796 | +0,6798 |
+
+Ambele modele preferă „a” imediat după subiect. Pentru Qwen, la „Fetita”, normalizarea pe byte favorizează „au” chiar și când oprim scorarea înainte de punct. Punctul final accentuează inversarea de la −0,0866 la −0,1024 nats/byte. Am folosit aceleași log-probabilități arhivate pentru toate calculele.
+
 ## Rerulare în ordine inversă
 
 Am schimbat pozițiile A și B și am mutat eticheta odată cu textul corect. Am rulat din nou inferența pentru fiecare propoziție în parte, cu configurația și fișierul sursă inițiale. Am comparat rezultatele după ID, condiție și text, la precizia salvată.

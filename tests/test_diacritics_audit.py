@@ -2,7 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
-from diacritics.audit import check_order, token_deltas
+from diacritics.audit import auxiliary_and_no_period, check_order, token_deltas
 from diacritics.inference import MODELS
 from diacritics.pilot import read_pairs, run, swap
 
@@ -65,8 +65,16 @@ class OrderChecks(unittest.TestCase):
             incorrect=dict(text="X au.", token_ids=[0, 2, 3], logp=[-6., -3., -1.], bytes_utf8=5),
             margin=1., margin_per_byte=-0.25,
         )
-        prefix, auxiliary, period = token_deltas(row, Tokens())
+        pieces = token_deltas(row, Tokens())
+        prefix, auxiliary, period = pieces
         self.assertEqual(prefix[-2], 0)
         self.assertAlmostEqual(prefix[-1], -0.3)
         self.assertEqual(auxiliary[-2], 2)
         self.assertEqual(period[-2], -1)
+        aux, raw, per_byte = auxiliary_and_no_period(row, pieces)
+        self.assertEqual(aux, 2)
+        self.assertEqual(raw, 2)
+        self.assertAlmostEqual(per_byte, -7 / 3 + 9 / 4)
+        row["incorrect"]["logp"][0] -= 0.1
+        with self.assertRaisesRegex(ValueError, "contexts differ"):
+            auxiliary_and_no_period(row, pieces)

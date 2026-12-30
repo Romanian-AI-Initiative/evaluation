@@ -63,6 +63,22 @@ def token_deltas(row, tokenizer):
     return pieces
 
 
+def auxiliary_and_no_period(row, pieces):
+    """Isolate the aligned auxiliary and rescore the two prefixes before the period."""
+    i = next(i for i, p in enumerate(pieces) if p[0] != p[1])
+    a, b = row["correct"], row["incorrect"]
+    if a["token_ids"][:i] != b["token_ids"][:i] or a["logp"][:i] != b["logp"][:i]:
+        raise ValueError("Auxiliary contexts differ")
+    if pieces[-1][:2] != (".", "."):
+        raise ValueError("Expected standalone final periods")
+    scores = []
+    for obs in (a, b):
+        length = len(obs["text"].removesuffix(".").encode("utf-8"))
+        raw = math.fsum(obs["logp"][:-1])
+        scores.append((raw, raw / length))
+    return pieces[i][4], scores[0][0] - scores[1][0], scores[0][1] - scores[1][1]
+
+
 def main():
     from huggingface_hub import hf_hub_download
     from tokenizers import Tokenizer
@@ -86,9 +102,12 @@ def main():
             ))
             for row in baseline["rows"]:
                 print(row["pair_id"], row["condition"], "correct, incorrect, delta, delta/byte")
-                for a, b, x, y, delta, per_byte in token_deltas(row, tokenizer):
+                pieces = token_deltas(row, tokenizer)
+                for a, b, x, y, delta, per_byte in pieces:
                     print(f"{a!r} / {b!r}  {x:.7f}  {y:.7f}  {delta:+.7f}  {per_byte:+.7f}")
                 print(f"sum {row['margin']:+.7f}, per byte {row['margin_per_byte']:+.7f}")
+                aux, raw, normalized = auxiliary_and_no_period(row, pieces)
+                print(f"auxiliary {aux:+.7f}, without period {raw:+.7f}, per byte {normalized:+.7f}")
 
 
 if __name__ == "__main__":
