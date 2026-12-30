@@ -1,16 +1,19 @@
 # G2–G4 Benchmark Data Integrity and Contamination Protocol
 
-**Version:** 0.1.2-draft\
+**Version:** 0.1.3-draft\
 **Status:** Revised candidate for collaborative review — not an approved methodology or executed audit  
 **Sprint:** 01 (29 December 2026 – 4 January 2027)  
 **Issue:** [evaluation#3](https://github.com/Romanian-AI-Initiative/evaluation/issues/3)  
 **Contributor:** Mihai-Adrian Mateescu  
-**Pilot benchmark:** `OpenLLM-Ro/ro_gsm8k` (source and field mapping reported in PR #10; independent verification, authorization and review pending)
+**Pilot benchmark:** `OpenLLM-Ro/ro_gsm8k` (physical mapping independently verified by Robert; audit authorization, implementation and methodological acceptance pending)
 
 This proposal extends section 5 of the G4 [pilot protocol](https://github.com/Romanian-AI-Initiative/evaluation/blob/51112863f6f1a06882344a866118c1e9354b0657/docs/protocol.md) and addresses the Data Integrity work package in [Sprint 01](https://github.com/Romanian-AI-Initiative/evaluation/blob/51112863f6f1a06882344a866118c1e9354b0657/docs/sprint-01.md). Follow the repository's [contribution guidelines](https://github.com/Romanian-AI-Initiative/evaluation/blob/main/CONTRIBUTING.md) and the confirmed G4 English documentation convention. The pinned references identify the requirements baseline, not a claim that the repository has remained unchanged. Rules, interfaces and parameters below are proposed for G2–G4 agreement before a full run.
 
-Revision 0.1.2 incorporates the source and mapping reported by Robert in [PR #10](https://github.com/Romanian-AI-Initiative/evaluation/pull/10), using its [pinned shared case sheet](https://github.com/Romanian-AI-Initiative/evaluation/blob/d58e6de25f72ad46b3b636c7f45eedd7e796b126/docs/ro-gsm8k.md). The PR is a dependency under review, not an accepted specification. The comparison and reporting methodology from v0.1.1 remains unchanged.
+Revision 0.1.2 incorporated the benchmark source and mapping reported by Robert in [PR #10](https://github.com/Romanian-AI-Initiative/evaluation/pull/10).
 
+Revision 0.1.3 addresses his independent review in PR #11, incorporates the additional source verification evidence from the updated [shared case sheet](https://github.com/Romanian-AI-Initiative/evaluation/blob/434af880cdfa808df079f497a893ae7e7ba271c7/docs/ro-gsm8k.md) and reproduction script, and explicitly specifies the dual behavioral assertions for `data-04`.
+
+The proposed matching algorithm, normalization profile, contamination assessment principles and coverage semantics remain unchanged.
 ## 1. Purpose, scope and responsibilities
 
 Overlap detection produces evidence, not an automatic contamination verdict. Absence of detected overlap does not establish absence of contamination; a match in candidate training data does not establish historical model exposure. This protocol concerns the declared inputs and explicitly executed methods, not all data a model may have seen.
@@ -24,7 +27,7 @@ The criterion text below is transcribed from Issue #3. A proposed specification 
 | ID | Issue acceptance criterion | Evidence proposed for acceptance | Draft state |
 |---|---|---|---|
 | AC-01 | Define dataset separation and versioning | Manifest, separation rules and synthetic identity checks (§2, §7) | Specified; review pending |
-| AC-02 | Identify benchmark-specific fields | Confirmed source-to-logical-field mapping (§3) | Source mapping reported in PR #10; verification and review pending |
+| AC-02 | Identify benchmark-specific fields | Confirmed source-to-logical-field mapping (§3) | Physical mapping verified by Robert and incorporated; defensive rules and formal acceptance pending |
 | AC-03 | Define exact and normalized overlap checks | Comparison rules and positive/negative controls (§4, §7) | Proposed; audit not run |
 | AC-04 | Propose near-duplicate detection criteria | Candidate method, limitations and threshold controls (§5, §7) | Exploratory proposal; not calibrated |
 | AC-05 | Define contamination reporting categories | Evidence units, statuses and review rules (§6, §9) | Proposed; review pending |
@@ -73,25 +76,36 @@ A source revision and file fingerprint are complementary. Equal SHA-256 values i
 | Source revision | `0e764eeab70a865dac5fc0aefeb84dbaf27de7df` |
 | `train` | [train-00000-of-00001_ro.json](https://huggingface.co/datasets/OpenLLM-Ro/ro_gsm8k/blob/0e764eeab70a865dac5fc0aefeb84dbaf27de7df/train-00000-of-00001_ro.json); 7,473 records |
 | `test` | [test-00000-of-00001_ro.json](https://huggingface.co/datasets/OpenLLM-Ro/ro_gsm8k/blob/0e764eeab70a865dac5fc0aefeb84dbaf27de7df/test-00000-of-00001_ro.json); 1,319 records |
-| Configuration / loader | Not established by this draft; direct pinned artifacts identified above |
-| Artifact hashes, license and authorization | Not independently verified; record before real-data execution |
+| Configuration | No named dataset configuration in the pinned task YAML, as confirmed by Robert |
+| Loader / artifact format | Direct JSON source files |
+| Expected train SHA-256 | `479ca9ee07a9bb459a84688302b02da65622f769f933193bd87e3277805919b4` |
+| Expected test SHA-256 | `d362c25e5e636a9c792448142a4ebc7c4eaf39e7bf14d3c25cbb0efed0f97af2` |
+| License and audit authorization | Pending confirmation; source verification does not establish access or redistribution rights |
+
+The expected artifact fingerprints are taken from Robert's pinned [reproduction script](https://github.com/Romanian-AI-Initiative/evaluation/blob/434af880cdfa808df079f497a893ae7e7ba271c7/scripts/ro_gsm8k.py) in PR #10. They must be checked against the exact local bytes before any authorized real-data audit. No local benchmark artifact has been audited under this protocol.
 
 These counts and paths are reported by Robert, not measured by this protocol. A benchmark-internal `train` versus `test` overlap audit is distinct from a comparison of an actual RAI SFT corpus against the benchmark. For the former, `training` denotes the comparison role only; do not infer `confirmed_used` for model training from a split name or few-shot use. Record actual SFT corpus identity and provenance separately if that audit is authorized. Robert reports that the evaluator also uses the benchmark train split for few-shot examples.
 
 ## 3. Benchmark-specific field mapping (AC-02)
 
-Use logical fields independently of physical schema. The following mapping is based on Robert's shared case sheet at the pinned PR #10 revision. Reuse that sheet for Issues #3 and #5 rather than introducing an incompatible scoring record format. The physical mapping is now documented as reported; independent source inspection, access authorization and acceptance remain pending.
+Use logical fields independently of physical schema. The following mapping is based on Robert's shared case sheet in PR #10 and his subsequent independent verification against the pinned source files, documented in [PR #11](https://github.com/Romanian-AI-Initiative/evaluation/pull/11#discussion_r5101373019).
+
+Reuse that sheet for Issues #3 and #5 rather than introducing an incompatible scoring record format. The physical mapping has been verified by the benchmark contributor and incorporated into this proposal. Defensive extraction rules, G2 implementation, data authorization and final methodological acceptance remain separate pending decisions.
 
 | Logical field | Meaning | Reported physical mapping |
 |---|---|---|
-| `record_id` | Unique stable reference within a versioned source subset | Native `id` (integer), qualified by dataset, revision, applicable configuration and split; numbering restarts in each split |
+| `record_id` | Unique stable reference within a versioned source subset | Native `id` (integer), qualified by dataset, revision and split (configuration if applicable). Robert confirmed that all 1,319 test IDs also occur in train; the split qualifier is therefore mandatory. |
 | `question` | Original problem statement | `question` (string), before prompt formatting |
 | `solution` | Reference reasoning or worked solution | Portion of `answer` (string) before the final delimiter line; exclude the delimiter and final-answer suffix |
 | `final_answer` | Reference final answer under the documented extraction convention | String suffix following `### ` or `#### ` on the selected delimiter line in `answer` |
 
 ### 3.1 Proposed `ro-gsm8k-reference-v1` extraction contract
 
-Robert reports the following marker distribution: train has 2,627 records with `### ` and 4,846 with `#### `; test has 1,319 with `#### `. These are reported structural counts, not overlap results. Support both markers on either side; report unexpected distributions separately. The source rule is to select the last line starting with exactly three or four `#` characters followed by one ASCII space. Retain the original `answer` and the selected marker. This extraction is for reference data only, not the evaluator's prediction filter in Issue #5.
+Robert independently verified the following marker distribution against the pinned source files: train has 2,627 records with `### ` and 4,846 with `#### `; test has 1,319 with `#### `. These are verified structural counts reported in the PR #11 review, not overlap results.
+
+The confirmed source mapping uses a marked final line beginning with exactly three or four `#` characters followed by one ASCII space. Retain the original `answer` and the selected marker. This extraction is for reference data only, not the evaluator's prediction filter in Issue #5.
+
+The defensive extraction rules below extend the strict source-validation behavior for handling malformed or ambiguous inputs. These additional rules remain proposals requiring G2/G4 agreement.
 
 The following boundary rules are proposed for review by Robert and G2; they are not claims about existing toolkit behavior or additional rules established by PR #10:
 
@@ -133,8 +147,9 @@ Use `J >= 0.60` **only as an uncalibrated exploratory candidate threshold**, inc
 
 ### 5.1 Reproduced exploratory counterexamples
 
-The following calculations were independently recomputed on the explicit strings in Python using the proposed profile (see §7 for control inputs). They are standalone arithmetic/normalization probes, not G2 toolkit runs or benchmark audit results.
+The following calculations were independently recomputed on the explicit strings in Python using the proposed profile (see §7 for control inputs). Robert subsequently reproduced all six intersection/union ratios and confirmed the inclusive threshold boundary in his [independent review of PR #11](https://github.com/Romanian-AI-Initiative/evaluation/pull/11#pullrequestreview-6564358136), reporting Python 3.14.3 and Unicode 16.0.0.
 
+These results constitute independently reproduced exploratory arithmetic and normalization checks, not integrated G2 toolkit runs or benchmark audit results.
 | Pair | Intersection / union | J | At 0.60 |
 |---|---:|---:|---|
 | `data-04`: paraphrase | 4 / 46 | 0.087 | Not retrieved |
@@ -144,7 +159,9 @@ The following calculations were independently recomputed on the explicit strings
 | `VAL-06`: light punctuation edit | 33 / 35 | 0.943 | Retrieved |
 | `VAL-07`: inclusive threshold boundary | 3 / 5 | 0.600 | Retrieved |
 
-No monotonic threshold on this score can retrieve `data-04` while rejecting `data-07`. This is a metric limitation, not merely a threshold tuning problem. The method is a candidate for light surface-edit retrieval, not general paraphrase or semantic-equivalence detection. The existing `data-04` manual-review expectation is retained as a manually designated control; this candidate configuration is expected to miss it. Do not report the control as algorithmically retrieved. The follow-up behavioral assertion is to test this explicit retrieval behavior and limitation once the method/configuration is agreed.
+No monotonic threshold on this score can retrieve `data-04` while rejecting `data-07`. This is a metric limitation, not merely a threshold tuning problem. The method is a candidate for light surface-edit retrieval, not general paraphrase or semantic-equivalence detection.
+
+The existing `data-04` manual-review expectation is retained as a manually designated control; this candidate configuration is expected to miss it. Do not report the control as algorithmically retrieved. As requested in the independent review of PR #11, validate lexical non-retrieval and fixture-directed manual-review routing through two separate behavioral assertions, specified in §7.
 
 ### 5.2 Calibration and bounds
 
@@ -265,7 +282,16 @@ Each reference here is scoped to the synthetic fixture identity; actual runs als
 
 The minimum intended field-level synthetic demonstration is `data-01` and `data-02`, including the shared-answer negative contamination control. Prioritize blank/short cases and partial coverage when implementing enabled methods; test `data-03` and `data-04` if those methods run. Keep remaining cases as the validation backlog if time or implementation is limited. For eligible text exact equality implies normalized equality; J=1 follows only where both normalized inputs are trigram-eligible. Reverse implications do not hold.
 
-Keep fixture expectations, actual run results and exploratory calculations distinct. The `data-04` behavioral assertion is an explicit Issue #3 follow-up from the PR #6 review. The actual executable validation must record the runner, commit, configuration, command and observed outputs; a colleague should reproduce at least one example. See §1.2 for the proposed route and fallback.
+Keep fixture expectations, actual run results and exploratory calculations distinct.
+
+The `data-04` behavioral validation, following PR #6 and Robert's review in PR #11, shall contain two independent assertions under the agreed exploratory configuration:
+
+- Lexical retrieval: `match == false` at `J >= 0.60`, with intersection/union counts of `4/46`.
+- Fixture-directed manual review: the existing `candidate_for_manual_review` designation is preserved and the control is routed to manual review independently of lexical retrieval.
+
+The second assertion validates the explicit synthetic fixture designation; it does not imply automatic discovery of unseen semantic matches. Neither assertion establishes contamination. Executable validation of both assertions remains pending.
+
+The actual executable validation must record the runner, commit, configuration, command and observed outputs; a colleague should reproduce at least one example. See §1.2 for the proposed route and fallback.
 
 ## 8. G2 toolkit integration (AC-07)
 
@@ -329,7 +355,7 @@ A reproducible demonstration includes frozen inputs/configuration, saved command
 
 | Open decision | Dependency |
 |---|---|
-| Independently verify the reported `ro_gsm8k` source/revision, split counts, physical fields, ID uniqueness and marker distribution; agree §3.1 boundary rules and authorization | Robert; coordinate with Vlad, G2 and data owner |
+| Validate the authorized local snapshot against the source identity, counts and fingerprints independently verified by Robert; agree §3.1 defensive extraction rules | Robert / G2; coordinate with Vlad |
 | Confirm Sprint 01 execution route, fixture ownership and training-side adapter | G2 / G4 |
 | Agree `ro-text-v1`, approximate retrieval objective, algorithm and calibration criteria; clarify whether semantic candidate criteria (PR #6 follow-up) require a separate method or only a review policy this sprint | G2 / G4 |
 | Agree final reporting vocabulary, coverage semantics and review criteria | Lucian / G4, with G2 |
