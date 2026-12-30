@@ -1,13 +1,15 @@
 # G2–G4 Benchmark Data Integrity and Contamination Protocol
 
-**Version:** 0.1.1-draft  
+**Version:** 0.1.2-draft\
 **Status:** Revised candidate for collaborative review — not an approved methodology or executed audit  
 **Sprint:** 01 (29 December 2026 – 4 January 2027)  
 **Issue:** [evaluation#3](https://github.com/Romanian-AI-Initiative/evaluation/issues/3)  
 **Contributor:** Mihai-Adrian Mateescu  
-**Pilot benchmark:** `ro_gsm8k` (identity, access and field mapping pending confirmation)
+**Pilot benchmark:** `OpenLLM-Ro/ro_gsm8k` (source and field mapping reported in PR #10; independent verification, authorization and review pending)
 
 This proposal extends section 5 of the G4 [pilot protocol](https://github.com/Romanian-AI-Initiative/evaluation/blob/51112863f6f1a06882344a866118c1e9354b0657/docs/protocol.md) and addresses the Data Integrity work package in [Sprint 01](https://github.com/Romanian-AI-Initiative/evaluation/blob/51112863f6f1a06882344a866118c1e9354b0657/docs/sprint-01.md). Follow the repository's [contribution guidelines](https://github.com/Romanian-AI-Initiative/evaluation/blob/main/CONTRIBUTING.md) and the confirmed G4 English documentation convention. The pinned references identify the requirements baseline, not a claim that the repository has remained unchanged. Rules, interfaces and parameters below are proposed for G2–G4 agreement before a full run.
+
+Revision 0.1.2 incorporates the source and mapping reported by Robert in [PR #10](https://github.com/Romanian-AI-Initiative/evaluation/pull/10), using its [pinned shared case sheet](https://github.com/Romanian-AI-Initiative/evaluation/blob/d58e6de25f72ad46b3b636c7f45eedd7e796b126/docs/ro-gsm8k.md). The PR is a dependency under review, not an accepted specification. The comparison and reporting methodology from v0.1.1 remains unchanged.
 
 ## 1. Purpose, scope and responsibilities
 
@@ -22,7 +24,7 @@ The criterion text below is transcribed from Issue #3. A proposed specification 
 | ID | Issue acceptance criterion | Evidence proposed for acceptance | Draft state |
 |---|---|---|---|
 | AC-01 | Define dataset separation and versioning | Manifest, separation rules and synthetic identity checks (§2, §7) | Specified; review pending |
-| AC-02 | Identify benchmark-specific fields | Confirmed source-to-logical-field mapping (§3) | Actual benchmark mapping pending |
+| AC-02 | Identify benchmark-specific fields | Confirmed source-to-logical-field mapping (§3) | Source mapping reported in PR #10; verification and review pending |
 | AC-03 | Define exact and normalized overlap checks | Comparison rules and positive/negative controls (§4, §7) | Proposed; audit not run |
 | AC-04 | Propose near-duplicate detection criteria | Candidate method, limitations and threshold controls (§5, §7) | Exploratory proposal; not calibrated |
 | AC-05 | Define contamination reporting categories | Evidence units, statuses and review rules (§6, §9) | Proposed; review pending |
@@ -59,26 +61,52 @@ Record the following minimal metadata; the serialization is a proposed interface
 | `license`, `access_status` | Known terms and authorization; public visibility alone is not redistribution permission |
 | `provenance_notes` | Missing/unverified details and reasons |
 
-Distinguish unknown from not applicable with an explicit reason alongside `null`. Proposed access statuses: `synthetic`, `authorized`, `unknown` (record restrictions separately). Do not execute benchmark-specific audits with unknown source or authorization. Missing revision/split prevents a claim of a fully reproducible versioned pilot; record blockers explicitly. No source-specific mapping is assumed.
+Distinguish unknown from not applicable with an explicit reason alongside `null`. Proposed access statuses: `synthetic`, `authorized`, `unknown` (record restrictions separately). Do not execute benchmark-specific audits with unknown source or authorization. Missing revision/split prevents a claim of a fully reproducible versioned pilot; record blockers explicitly. The reported benchmark source and mapping below do not establish authorization or historical training provenance.
 
 A source revision and file fingerprint are complementary. Equal SHA-256 values indicate byte-level identity for the intended purpose, not quality or legitimate provenance; different values do not exclude shared records. For local inputs, reject reuse of the same physical file across roles (including path aliases, symlinks or hard links; e.g., `Path.samefile` in Python). For multiple files, check intersections of expanded file identities; record the selected list and its completeness. For the pilot, materialize remote inputs to an authorized pinned local snapshot where feasible and record the loader/export procedure, source revision/configuration/split and hashes of artifacts actually audited. If the same source subset is assigned both roles, block pending clarification. Distinct local files with identical bytes remain reportable as overlap evidence. Block the affected intended-version audit on declared fingerprint mismatch; do not silently substitute new content. Verify input fingerprints before/after the synthetic demonstration. A per-file hash is not a canonical dataset-wide hash.
 
+### 2.1 Reported benchmark snapshot (PR #10)
+
+| Metadata | Reported value |
+|---|---|
+| Dataset | `OpenLLM-Ro/ro_gsm8k` |
+| Source revision | `0e764eeab70a865dac5fc0aefeb84dbaf27de7df` |
+| `train` | [train-00000-of-00001_ro.json](https://huggingface.co/datasets/OpenLLM-Ro/ro_gsm8k/blob/0e764eeab70a865dac5fc0aefeb84dbaf27de7df/train-00000-of-00001_ro.json); 7,473 records |
+| `test` | [test-00000-of-00001_ro.json](https://huggingface.co/datasets/OpenLLM-Ro/ro_gsm8k/blob/0e764eeab70a865dac5fc0aefeb84dbaf27de7df/test-00000-of-00001_ro.json); 1,319 records |
+| Configuration / loader | Not established by this draft; direct pinned artifacts identified above |
+| Artifact hashes, license and authorization | Not independently verified; record before real-data execution |
+
+These counts and paths are reported by Robert, not measured by this protocol. A benchmark-internal `train` versus `test` overlap audit is distinct from a comparison of an actual RAI SFT corpus against the benchmark. For the former, `training` denotes the comparison role only; do not infer `confirmed_used` for model training from a split name or few-shot use. Record actual SFT corpus identity and provenance separately if that audit is authorized. Robert reports that the evaluator also uses the benchmark train split for few-shot examples.
+
 ## 3. Benchmark-specific field mapping (AC-02)
 
-Use logical fields independently of physical schema. Robert's confirmed `ro_gsm8k` identity, revision, configuration, split and extraction rules are pending. Reuse the G4 per-ID case sheet for Issues #3 and #5; do not create an incompatible scoring record format.
+Use logical fields independently of physical schema. The following mapping is based on Robert's shared case sheet at the pinned PR #10 revision. Reuse that sheet for Issues #3 and #5 rather than introducing an incompatible scoring record format. The physical mapping is now documented as reported; independent source inspection, access authorization and acceptance remain pending.
 
-| Logical field | Meaning | Actual benchmark mapping |
+| Logical field | Meaning | Reported physical mapping |
 |---|---|---|
-| `record_id` | Unique stable reference within a versioned source subset | Pending |
-| `question` | Original problem statement | Pending |
-| `solution` | Reference reasoning or worked solution | Pending |
-| `final_answer` | Reference final answer under the documented extraction convention | Pending |
+| `record_id` | Unique stable reference within a versioned source subset | Native `id` (integer), qualified by dataset, revision, applicable configuration and split; numbering restarts in each split |
+| `question` | Original problem statement | `question` (string), before prompt formatting |
+| `solution` | Reference reasoning or worked solution | Portion of `answer` (string) before the final delimiter line; exclude the delimiter and final-answer suffix |
+| `final_answer` | Reference final answer under the documented extraction convention | String suffix following `### ` or `#### ` on the selected delimiter line in `answer` |
+
+### 3.1 Proposed `ro-gsm8k-reference-v1` extraction contract
+
+Robert reports the following marker distribution: train has 2,627 records with `### ` and 4,846 with `#### `; test has 1,319 with `#### `. These are reported structural counts, not overlap results. Support both markers on either side; report unexpected distributions separately. The source rule is to select the last line starting with exactly three or four `#` characters followed by one ASCII space. Retain the original `answer` and the selected marker. This extraction is for reference data only, not the evaluator's prediction filter in Issue #5.
+
+The following boundary rules are proposed for review by Robert and G2; they are not claims about existing toolkit behavior or additional rules established by PR #10:
+
+- Recognize LF and CRLF line boundaries; a marker must start at column zero, with a literal ASCII space as the separator. Consume that one separator space; any additional spaces belong to the answer suffix. Do not recognize indented markers, five `#` characters or markers embedded within a line. Select the last matching line, preserving earlier lines (including any earlier markers) in the solution. Flag unexpected multiple markers for review.
+- Extract the solution as the preceding original text minus the one line separator immediately before the selected marker. Preserve all other characters and internal line endings. Extract the final answer as the exact remainder of the selected line after the marker, without numeric coercion or trimming. Apply the general field eligibility rules in §4 independently to both extracted fields.
+- If there is no valid marker, or if non-whitespace content (using the whitespace set in §4) follows the selected marker line, treat both derived fields as unavailable (`excluded` for this extraction failure) with an explicit reason; retain the raw answer. An empty suffix or empty solution excludes that field only when the boundary is otherwise valid. The question remains independently eligible when valid. Do not invent a solution or final answer from an ambiguous boundary.
+- Record the mapping version, source record reference and selected marker (or extraction failure reason). Do not change reference number formatting (`5.600`, `5600`, etc.); exact final-answer equality is a string diagnostic, not numerical equivalence.
+
+The actual artifact structure, ID uniqueness, counts, marker distribution and any exceptional extraction cases must be checked against the authorized pinned snapshot before execution. The benchmark's native mapping does not resolve the separate SFT conversation mapping.
 
 Declare expected physical types and field extraction rules on both sides. Retain raw values (or authorized references) and mapping version. Initial comparison views require strings; non-string final answers remain unavailable unless an explicit confirmed type conversion is specified. Never silently coerce numeric values or conflate model predictions with reference data. If a combined reasoning/answer field must be split, document delimiter, ambiguity handling and whether the final-answer suffix is excluded from the logical solution; preserve the full original. Until confirmed, do not infer missing components. Missing, invalid-type, ambiguous or whitespace-only values are excluded for the affected field with a reason; parse failures or unconfirmed mappings are reported separately, not silently counted as non-matches.
 
 Source IDs must be unique within the declared dataset revision/configuration/split. If native IDs are missing or non-unique, use a deterministic positional identity such as `(artifact_id, record_index)` under a pinned artifact version and report the condition; retain original IDs if available. Distinguish source records from extracted comparison units. A unit derived from an SFT conversation includes its source reference and a deterministic extraction selector/turn identifier.
 
-**Initial training-side mapping proposal:** use explicit logical synthetic records or a single-turn SFT fixture with an explicitly declared user-question / assistant-reference-solution mapping. The final answer is explicitly provided in the fixture or extracted by a confirmed rule. Do not assume every `user` message is a benchmark question, or every `assistant` message is a reference solution. Multi-turn and template-wrapped records require a reviewed adapter specifying which fields or turns constitute a comparison unit; until then exclude/block those mappings with coverage visible. No automatic first/last-turn choice or template stripping is imposed. Compare question-to-question, solution-to-solution and final-answer-to-final-answer separately. Cross-field and containment retrieval are outside the initial profile.
+**Initial SFT training-side mapping proposal (separate from the benchmark-native mapping):** use explicit logical synthetic records or a single-turn SFT fixture with an explicitly declared user-question / assistant-reference-solution mapping. The final answer is explicitly provided in the fixture or extracted by a confirmed rule. Do not assume every `user` message is a benchmark question, or every `assistant` message is a reference solution. Multi-turn and template-wrapped records require a reviewed adapter specifying which fields or turns constitute a comparison unit; until then exclude/block those mappings with coverage visible. No automatic first/last-turn choice or template stripping is imposed. Compare question-to-question, solution-to-solution and final-answer-to-final-answer separately. Cross-field and containment retrieval are outside the initial profile.
 
 ## 4. Exact and normalized overlap (AC-03)
 
@@ -182,7 +210,50 @@ Notation: `T` / `F` = expected valid true / false; `X` = excluded (null); `N` = 
 | `VAL-06` | Q: `Calculează suma numerelor 56 și 100.` / `Calculează suma numerelor 56 și 100!` | F | F | T | Light edit retrieved |
 | `VAL-07` | Q: `abcdef` / `abcdeg` | F | F | T | Exact inclusive threshold boundary |
 
-Additional operational cases (proposed, not executed):
+### 7.1 Benchmark-native extraction controls (proposed)
+
+These additional synthetic controls exercise the §3.1 reference mapping, not the numerical prediction evaluator. Strings in this table use JSON-style escapes (`\n`, `\r\n`). Each case has an independently valid synthetic question unless otherwise noted. Expected results are specification examples, not integrated toolkit observations.
+
+| Control | Raw `answer` (synthetic) | Expected `solution` | Expected `final_answer` | Marker / reason |
+|---|---|---|---|---|
+| `MAP-01` | `"56 × 100 = 5600.\n### 5600"` | `"56 × 100 = 5600."` | `"5600"` | `### ` |
+| `MAP-02` | `"56 × 100 = 5600.\r\n#### 5600"` | `"56 × 100 = 5600."` | `"5600"` | `#### ` |
+| `MAP-03` | `"Pas intermediar\n### 56\n56 × 100 = 5600.\n#### 5600"` | `"Pas intermediar\n### 56\n56 × 100 = 5600."` | `"5600"` | Last marker; flag multiple |
+| `MAP-04` | `"56 × 100 = 5600.\n##### 5600"` | unavailable | unavailable | No valid marker |
+| `MAP-05` | `"56 × 100 = 5600.\n#### "` | `"56 × 100 = 5600."` | excluded | Empty suffix |
+| `MAP-06` | `"56 × 100 = 5600.\n#### 5600\nAlt text"` | unavailable | unavailable | Ambiguous trailing content |
+| `MAP-07` | `"56 × 100 = 5600.\n#### 5.600"` | `"56 × 100 = 5600."` | `"5.600"` | Preserve separators; no numeric normalization |
+
+A minimal shared input/output example for the 30 December alignment uses `MAP-01` and `MAP-02` with native-style synthetic IDs. The source subset is part of the record identity: the same integer in two splits is not a duplicate source ID.
+
+Synthetic inputs (not records from the actual benchmark):
+
+```json
+{
+  "training": {"split": "train", "record": {"id": 0, "question": "Cât fac 56 × 100?", "answer": "56 × 100 = 5600.\n### 5600"}},
+  "evaluation": {"split": "test", "record": {"id": 0, "question": "Cât fac 56 × 100?", "answer": "56 × 100 = 5600.\r\n#### 5600"}}
+}
+```
+
+Expected logical comparison example (illustrative, not the frozen report schema; no audit has run):
+
+```json
+{
+  "synthetic": true,
+  "mapping": "ro-gsm8k-reference-v1",
+  "train_record_ref": "synthetic-mapping/train/0",
+  "eval_record_ref": "synthetic-mapping/test/0",
+  "expected_exact_matches": {"question": true, "solution": true, "final_answer": true},
+  "actual_status": "not_run",
+  "actual_matches": {"question": null, "solution": null, "final_answer": null},
+  "review_status": "not_requested",
+  "review_outcome": null
+}
+```
+
+Each reference here is scoped to the synthetic fixture identity; actual runs also qualify it by pinned revision and applicable configuration. Retain the existing `data-02` shared-answer negative control as a separate case. The expected positive case above is not a contamination verdict.
+
+### 7.2 Additional operational cases (proposed, not executed)
 
 | ID | Condition | Expected result |
 |---|---|---|
@@ -206,7 +277,7 @@ Pinned technical baseline: [RAI SFT Quality Toolkit v0.1.2, commit `13fa2ad80790
 | Exact ordered role/content conversation identity | Existing: `_fingerprint()` and index (lines 58–60, 218–228); distinct from field equality |
 | Unicode/diacritic audit and Unicode database version | Existing observations and environment metadata (lines 196–199, 215–217, 248); not normalized overlap |
 | Deterministic reporting, limits and coverage | Existing foundation (lines 84–91, 233–251); first matching train reference, not a complete pair-evidence interface |
-| Benchmark adapter / field-level overlap | Not established by v0.1.2; review incremental G2 extension |
+| Benchmark adapter / field-level overlap | Not established by v0.1.2; review an incremental G2 adapter for §3.1, preserving raw references, markers and extraction reasons |
 | Normalized and approximate overlap | Proposed extensions; no integrated execution claimed |
 | Artifact manifests and field/method coverage | Proposed additions; confirm with G2 |
 
@@ -228,7 +299,7 @@ Run:      input identities, version/environment/command, coverage,
 Review:   evidence reference, hypothesis, review_status, outcome, rationale
 ```
 
-Integration follows the agreed Sprint 01 route in §1.2 through a separate linked PR. Keep G4 fixture checks distinct from end-to-end G2 tests.
+Integration follows the agreed Sprint 01 route in §1.2 through a separate linked PR. Keep G4 fixture checks distinct from end-to-end G2 tests. The reported benchmark files are JSON artifacts; verify their actual top-level structure and use an explicit read-only loader or deterministic JSONL conversion if needed. Record original and derived artifact hashes, mapping version, and counts; do not assume the existing JSONL conversation auditor accepts benchmark-native records directly.
 
 ## 9. Coverage, evidence and reproducibility
 
@@ -258,9 +329,9 @@ A reproducible demonstration includes frozen inputs/configuration, saved command
 
 | Open decision | Dependency |
 |---|---|
-| Confirm exact `ro_gsm8k` source, revision/split, IDs, physical fields, extraction and authorization | Robert; coordinate with Vlad and data owner |
+| Independently verify the reported `ro_gsm8k` source/revision, split counts, physical fields, ID uniqueness and marker distribution; agree §3.1 boundary rules and authorization | Robert; coordinate with Vlad, G2 and data owner |
 | Confirm Sprint 01 execution route, fixture ownership and training-side adapter | G2 / G4 |
-| Agree `ro-text-v1`, approximate retrieval objective, algorithm and calibration criteria | G2 / G4 |
+| Agree `ro-text-v1`, approximate retrieval objective, algorithm and calibration criteria; clarify whether semantic candidate criteria (PR #6 follow-up) require a separate method or only a review policy this sprint | G2 / G4 |
 | Agree final reporting vocabulary, coverage semantics and review criteria | Lucian / G4, with G2 |
 | Confirm access and redistribution rights for non-synthetic data and contribution terms | Relevant data owner / RAI |
 
