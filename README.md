@@ -10,6 +10,7 @@ Ce se schimbă când modificăm scrierea textului sau regula de scorare, păstr�
 2. [Protocolul pilotului](docs/protocol.md) fixează comparațiile și rezultatele pe care le păstrăm. Lucian centralizează deciziile pentru RAI Evaluation Framework v0.1.
 3. [Cum contribuim](CONTRIBUTING.md) descrie fluxul de lucru. Directorul examples conține exclusiv date sintetice. Niciun scor nu provine de la modelele vizate.
 4. Pentru contractul de date, consultați [exemplul de rezultat](examples/pair-result.json) și [cazurile de control](examples/controls.jsonl).
+5. [Fișa comună ro_gsm8k](docs/ro-gsm8k.md) reunește cele 9 cazuri de scorare și maparea câmpurilor pentru G2.
 
 ## Ce prezentăm pe 4 ianuarie
 
