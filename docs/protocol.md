@@ -1,51 +1,51 @@
-# G4 · Protocol de pilot v0.2 pentru review
+# G4 · Pilot protocol v0.2 for review
 
-Ipoteza exploratorie este că unele preferințe se schimbă în funcție de scriere sau de regula de scorare. Înregistrăm criteriile înainte de rularea completă. Rezultatele verifică instrumentul și exemplele, fără a stabili o ierarhie generală între modele.
+We are testing whether spelling or scoring changes which sentence a model prefers. Record criteria before the full run. This exploratory pilot checks the method and examples. Ten pairs cannot establish a general model ranking.
 
-## 1. Control pentru preferința unei forme
+## 1. Control for a fixed form preference
 
-În cele 10 perechi, includeți dacă este posibil două contexte în oglindă. Exemplu pentru acordul auxiliarului, cu poziția variantei corecte alternată în fișier.
+Where possible, include mirrored contexts among the ten pairs. In this auxiliary agreement example, the correct answer changes columns.
 
-| ID | A | B | Corectă |
+| ID | A | B | Correct |
 |---|---|---|---|
 | aux-01 | Elevul a venit. | Elevul au venit. | A |
 | aux-02 | Elevii a venit. | Elevii au venit. | B |
 
-Dacă modelul preferă mereu „a”, obține 1/2, dar preferința nu urmărește schimbarea numărului. Notați câte grupuri au ambele contexte corecte și câte aleg aceeași formă. Păstrați un ID de familie. Acest exemplu nu conține diacritice și poate servi drept control al stabilității, fără a intra în estimarea efectului diacriticelor.
+A model that always selects “a” scores 1/2 without tracking grammatical number. Keep a family ID and count families with both contexts correct and those where the same form wins twice. Neither sentence changes when diacritics are removed. Use these examples for stability checks only.
 
-## 2. Pregătirea perechilor
+## 2. Prepare the pairs
 
-- Salvați originalul, apoi normalizați uniform la NFC și standardizați explicit ş/ţ în ș/ț, inclusiv majusculele. Pentru condiția fără diacritice aplicați doar transformările documentate pentru ă, â, î, ș și ț și majuscule.
-- A doua persoană verifică dacă enunțurile rămân distincte și există exact o variantă acceptabilă în fiecare condiție. Exemplu de coliziune intenționată pentru testarea filtrului — „fată” și „față” devin „fata”.
-- Etichetați cazurile identice între variante, ambigue, fără schimbare între condiții și invalide înainte de scorare. Păstrați motivul. O pereche neschimbată între condiții poate verifica stabilitatea, dar nu furnizează o intervenție asupra diacriticelor.
-- Alternați poziția variantei corecte. Evaluați fiecare propoziție independent, în aceeași configurație. Păstrați ID-ul perechii la fiecare transformare.
+- Retain the source text. Normalize to NFC and explicitly map ş/ţ to ș/ț, including uppercase forms. For the stripped condition, apply only the documented mappings for ă, â, î, ș and ț and their uppercase forms.
+- A second reader verifies that the two sentences remain distinct and exactly one is acceptable in each condition. The deliberate collision “fată” and “față” → “fata” tests the filter.
+- Before scoring, flag collisions, ambiguity, unchanged conditions and invalid cases. Retain the reason. Unchanged pairs measure stability and do not enter the diacritics estimate.
+- Alternate the correct column. Score each sentence independently under identical settings. Preserve pair IDs through every transformation.
 
-## 3. Scorare
+## 3. Scoring
 
-Modelele pilot sunt Neurograf-6B-Instruct și Qwen2.5-7B-Instruct. Fixați înainte de rulare modelul, revizia, tokenizerul, framework-ul și precizia. Aceasta este o probă de probabilitate a textului la două modele instruct. Nu măsoară respectarea instrucțiunilor și nu validează încă un checkpoint base RAI.
+The pilot uses Neurograf-6B-Instruct and Qwen2.5-7B-Instruct. Pin model and tokenizer revisions, framework and precision before running. Text likelihood on these instruction-tuned models measures neither instruction following nor performance of a future RAI base checkpoint.
 
-Folosiți teacher forcing pentru fiecare text. Definiți un context inițial fix și valid pentru fiecare model, de exemplu un BOS acceptat sau un prefix fix documentat. Verificați limita prefix–text la tokenizare. Mascați contextul, paddingul și tokenii speciali. Primul token al textului trebuie prezis din context. Nu includeți EOS sau conversația în scor. Mențineți modul eval, fără sampling. Documentați orice trunchiere sau eșec.
+Use teacher forcing with a valid fixed context for each model, such as a supported BOS token or a documented prefix. Check tokenization at the prefix boundary. Mask context, padding and special tokens. Predict the first text token from the context. Exclude EOS and chat formatting. Use evaluation mode without sampling. Record truncation and failures.
 
-Pentru textul evaluat x, calculați L(x) ca suma log-probabilităților naturale ale tokenilor evaluați. B(x) este numărul de bytes UTF-8 ai exact aceluiași text, fără prefix. Nu folosiți loss-ul mediu drept sumă.
+For text `x`, let `L(x)` be the sum of natural log probabilities of scored tokens and `B(x)` the UTF-8 byte length of exactly that text, excluding the prefix. Mean loss cannot substitute for the sum.
 
-- Marja principală m = L(corect) − L(greșit).
-- Marja secundară m_byte = L(corect)/B(corect) − L(greșit)/B(greșit). Nu împărțiți m la diferența de bytes.
-- Salvați lungimile individuale și diferențele cu convenția corect minus greșit. Marja per byte folosește logaritm natural și este în nats/byte.
-- Pentru fiecare regulă, un semn pozitiv înseamnă preferință corectă, zero egalitate, semn negativ preferință greșită. Folosiți valorile nerotunjite. Revedeți cazurile foarte apropiate de zero și consemnați precizia.
-- Pentru fiecare model și condiție, raportați câștiguri / perechi valide, egalități, marja medie, valori individuale și număr de excluse, eșuate și nerulate. Egalitățile rămân la numitor și nu sunt câștiguri. Dacă nu există cazuri valide, raportați N/A.
+- Primary margin in nats — `m = L(correct) − L(incorrect)`.
+- Secondary margin in nats/byte — `m_byte = L(correct)/B(correct) − L(incorrect)/B(incorrect)`. Normalize each sentence separately.
+- Store individual token and byte counts and their differences, correct minus incorrect.
+- Use unrounded values. Positive means correct, zero means tie and negative means incorrect. Review near-zero margins and record numerical precision.
+- For each model, condition and rule, report wins divided by valid pairs, ties, mean margin, individual values and counts of excluded, failed and unrun cases. Ties remain in the denominator without counting as wins. Report N/A if no valid pairs remain.
 
-## 4. Ce se schimbă și ce rămâne fix
+## 4. Comparisons
 
-| Întrebare | Păstrăm fix | Modificăm | Raportăm |
+| Question | Hold fixed | Vary | Report |
 |---|---|---|---|
-| Depinde de scorare? | Model, pereche, text și log-probabilități | Sumă sau per byte | ID-uri cu inversări și tranziții la egalitate |
-| Depinde de diacritice? | Model, ID și regulă de scorare | Forma textului | Corect → greșit, greșit → corect, egalități și diferențe de marjă |
-| Este stabilă implementarea? | Text, model, configurație | Ordinea A/B | Identitatea variantei preferate după reordonare |
+| Does scoring matter? | Model, pair, text and log probabilities | Sum vs per byte | IDs with preference flips or transitions involving ties |
+| Do diacritics matter? | Model, ID and scoring rule | Text condition | Correct → incorrect, incorrect → correct, ties and margin changes |
+| Is the implementation stable? | Text, model and settings | A/B order | Identity of the preferred sentence after reordering |
 
-Planificați 10 × 2 × 2 = 40 de înregistrări pereche–model–condiție. Cele două reguli utilizează aceleași log-probabilități. Nu sunt 40 de exemple independente. Comparați efectul diacriticelor pe ID-urile valide în ambele condiții, cu text schimbat. Pentru comparația directă între modele folosiți aceeași selecție. Raportați separat numitorii și ID-urile excluse. O inversare după normalizare nu izolează cauzal efectul tokenizerului.
+Ten pairs × two models × two conditions yield 40 planned records with repeated observations of ten pairs. Both rules reuse the same log probabilities. Estimate the diacritics effect only on IDs valid in both conditions where the text changed. Use the same eligible IDs for direct model comparisons. Report denominators and excluded IDs separately. A flip after normalization cannot establish that tokenization caused it.
 
-## 5. ro_gsm8k și G2
+## 5. Numeric scoring and G2
 
-Păstrați o fișă comună per ID cu versiunea, enunțul, rezolvarea, referința, ieșirea brută, extracția, convenția numerică și verdictul. Pentru date restricționate folosiți referințe de acces în loc de conținut. Nu presupuneți că punctul este mereu separator de mii.
+Keep one [shared record](ro-gsm8k.md) per ID with version, question, solution, reference, raw output, extracted value, numeric convention and verdict. Reference restricted material by access instructions. A period may have different meanings across numeric conventions.
 
-Pentru integritate, comparați separat enunțurile și rezolvările. Același răspuns numeric, luat izolat, nu justifică un verdict de contaminare. Pentru fiecare verificare marcați exactă, normalizată sau aproximativă, transformările și pragurile, câmpurile, numărul verificat din total și statutul. Nu raportați „zero suprapuneri” pentru o verificare nerulată. Folosiți exemplele sintetice pentru a valida verificările implementate. Un rezultat pe exemple sintetice nu demonstrează că datele reale sunt curate.
+Follow the [integrity protocol](data-integrity-protocol.md). Compare questions and solutions separately. A shared final answer alone is insufficient evidence of contamination. For each check record the method (exact, normalized or approximate), transformations, thresholds, fields, coverage and status. Distinguish an unrun check from zero matches. Verify implemented checks with synthetic controls. Real data require a separate audit.

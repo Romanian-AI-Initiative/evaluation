@@ -1,11 +1,13 @@
-## Scop și issue asociat
+## Purpose and related issue
 
-## Cum se verifică
-Comandă, mediu, versiuni și rezultat așteptat. Pentru documentație, precizează secțiunile de revizuit.
+## How to verify
 
-## Rezultat și limite
-Ce s-a schimbat? Ce nu a putut fi verificat? Există efecte asupra scorurilor anterioare?
+Include the command, environment, versions and expected result. For documentation, identify the sections to review.
 
-- [ ] Am verificat că schimbarea nu expune secrete sau date cu acces restricționat.
-- [ ] Am adăugat teste sau exemple unde este relevant.
-- [ ] Am solicitat review unui coleg.
+## Results and limitations
+
+What changed? What remains unverified? Are previous scores affected?
+
+- [ ] I checked for secrets and restricted data, including notebook outputs.
+- [ ] I added tests or examples where relevant.
+- [ ] I requested an independent review.

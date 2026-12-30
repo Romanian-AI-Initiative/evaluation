@@ -1,26 +1,26 @@
-# ro_gsm8k · Cele 9 cazuri de scorare numerică
+# ro_gsm8k · Nine numeric scoring cases
 
-La ID-ul 249, evaluatorul extrage corect `5600` din `#### 5600`. Referința românească este `5.600`. Comparația exactă păstrează punctul dintre cifre și respinge răspunsul. Originalul englezesc confirmă întregul `5,600`. Aceeași diferență apare la toate cele 9 ID-uri de mai jos.
+For test ID 249, the evaluator correctly extracts `5600` from `#### 5600`. The Romanian reference reads `5.600`. Exact matching preserves the internal period and rejects the answer. The English source confirms the integer `5,600`. All nine IDs below show the same discrepancy.
 
-## De unde vin cele 9 și cele 122 de respingeri
+## Why the two formats produce 9 and 122 rejections
 
-Am scris aceeași valoare în patru moduri și am adăugat un control greșit pentru fiecare problemă. Fiecare variantă începe cu `#### `. Am testat evaluatorul cu răspunsuri construite din referințe. Impactul asupra scorului unui model depinde de răspunsurile pe care le generează.
+For each problem we formatted the same value four ways and added one incorrect control. Each prediction starts with `#### `. We constructed these predictions from references. The impact on model scores depends on the outputs a model generates.
 
-| Format | ID 249 | Acceptate | Respinse |
+| Format | ID 249 | Accepted | Rejected |
 |---|---|---:|---:|
-| Ca în referința RO | `5.600` | 1.319 | 0 |
-| Cifre fără separatori | `5600` | 1.310 | **9** |
-| Virgulă la mii | `5,600` | 1.310 | 9 |
-| Punct la mii | `5.600` | 1.197 | **122** |
-| Valoarea plus unu | `5601` | 0 | 1.319 |
+| Original RO reference | `5.600` | 1,319 | 0 |
+| Ungrouped digits | `5600` | 1,310 | **9** |
+| Comma grouping | `5,600` | 1,310 | 9 |
+| Period grouping | `5.600` | 1,197 | **122** |
+| Value plus one | `5601` | 0 | 1,319 |
 
-Dintre cele 122 de referințe pentru care scrierea cu punct a fost respinsă, 117 au cifre fără separatori și 5 au virgulă la mii. De exemplu, la ID-ul 2 referința este `70000`, iar evaluatorul respinge `#### 70.000`. La cele 9 ID-uri din tabel acceptă forma cu punct.
+Of the 122 references that failed with period grouping, 117 use ungrouped digits and five use commas. For example, ID 2 has reference `70000` and the evaluator rejects `#### 70.000`. It accepts period grouping for all nine IDs below.
 
-## Pentru Vlad · Scorare și controale
+## Scoring and regression controls
 
-Fiecare ID identifică înregistrarea din `test`. Coloana RO conține finalul din `answer`, iar EN conține finalul de la aceeași poziție în fișierul original, cu indexare de la zero. Scorul observat folosește `strict-match`. Scorul așteptat numeric folosește convenția de întreg confirmată pentru fiecare caz. Ultima coloană trebuie să primească 0 prin ambele metode.
+Each ID identifies a test record. RO shows the end of `answer` and EN shows the corresponding final answer at the same zero-based position in the original file. Observed scores use `strict-match`. Expected numeric scores use the integer convention verified for each case. Both methods must score the final column zero.
 
-| ID test | RO | Ieșire construită | Extras | EN | Observat | Așteptat numeric | Control greșit |
+| Test ID | RO | Constructed output | Extracted | EN | Observed | Expected numeric | Incorrect control |
 |---:|---|---|---|---|---:|---:|---|
 | 230 | `276.000` | `#### 276000` | `276000` | `276,000` | 0 | 1 | `#### 276001` |
 | 249 | `5.600` | `#### 5600` | `5600` | `5,600` | 0 | 1 | `#### 5601` |
@@ -32,43 +32,43 @@ Fiecare ID identifică înregistrarea din `test`. Coloana RO conține finalul di
 | 997 | `6.600` | `#### 6600` | `6600` | `6,600` | 0 | 1 | `#### 6601` |
 | 1206 | `40.000` | `#### 40000` | `40000` | `40,000` | 0 | 1 | `#### 40001` |
 
-În [configurația 1.0](https://github.com/OpenLLM-Ro/lm-evaluation-harness/blob/6bc56cfac6d8dcbdd7ab8b14a28d7175284cb1f1/lm_eval/tasks/romanian_bench/ro_gsm8k/_ro_gsm8k.yaml), [filtrul regex](https://github.com/OpenLLM-Ro/lm-evaluation-harness/blob/6bc56cfac6d8dcbdd7ab8b14a28d7175284cb1f1/lm_eval/filters/extraction.py) extrage numărul, iar [take_first](https://github.com/OpenLLM-Ro/lm-evaluation-harness/blob/6bc56cfac6d8dcbdd7ab8b14a28d7175284cb1f1/lm_eval/filters/selection.py) selectează primul răspuns. [Metrica exact_match](https://github.com/OpenLLM-Ro/lm-evaluation-harness/blob/6bc56cfac6d8dcbdd7ab8b14a28d7175284cb1f1/lm_eval/api/metrics.py) elimină virgulele și punctul final, dar păstrează punctele interne. Toate cele 9 diferențe apar la comparație.
+In [configuration 1.0](https://github.com/OpenLLM-Ro/lm-evaluation-harness/blob/6bc56cfac6d8dcbdd7ab8b14a28d7175284cb1f1/lm_eval/tasks/romanian_bench/ro_gsm8k/_ro_gsm8k.yaml), the [regex filter](https://github.com/OpenLLM-Ro/lm-evaluation-harness/blob/6bc56cfac6d8dcbdd7ab8b14a28d7175284cb1f1/lm_eval/filters/extraction.py) extracts the number and [take_first](https://github.com/OpenLLM-Ro/lm-evaluation-harness/blob/6bc56cfac6d8dcbdd7ab8b14a28d7175284cb1f1/lm_eval/filters/selection.py) selects the first response. The [exact_match metric](https://github.com/OpenLLM-Ro/lm-evaluation-harness/blob/6bc56cfac6d8dcbdd7ab8b14a28d7175284cb1f1/lm_eval/api/metrics.py) removes commas and a trailing period but keeps internal periods. All nine discrepancies arise during comparison.
 
-Păstrăm scorul original. În aceste nouă cazuri, comparăm separat valorile întregi. Verificăm mai întâi gruparea în mii și valoarea din sursa engleză. Acceptăm și scrierea fără separatori. Dacă sensul punctului este necunoscut, cazul merge la verificare manuală. Vezi [controalele pentru întreg, zecimal și convenție necunoscută](../examples/controls.jsonl).
+Keep the original score. For these nine cases, compare integers separately after checking thousands grouping and the English source value. Accept ungrouped digits as well. Refer ambiguous periods for manual review. See the [integer, decimal and unknown-convention controls](../examples/controls.jsonl).
 
-## Pentru Mihai · Câmpurile din train și test
+## Train and test fields for G2
 
-Am verificat structura tuturor celor 7.473 de înregistrări din [train](https://huggingface.co/datasets/OpenLLM-Ro/ro_gsm8k/blob/0e764eeab70a865dac5fc0aefeb84dbaf27de7df/train-00000-of-00001_ro.json) și 1.319 din [test](https://huggingface.co/datasets/OpenLLM-Ro/ro_gsm8k/blob/0e764eeab70a865dac5fc0aefeb84dbaf27de7df/test-00000-of-00001_ro.json), la aceeași revizie. Evaluatorul folosește `train` și pentru exemplele few-shot. Pentru fiecare ID de mai sus, enunțul și rezolvarea se regăsesc în obiectul cu acel `id` din fișierul de test.
+We checked the structure of all 7,473 [train](https://huggingface.co/datasets/OpenLLM-Ro/ro_gsm8k/blob/0e764eeab70a865dac5fc0aefeb84dbaf27de7df/train-00000-of-00001_ro.json) records and 1,319 [test](https://huggingface.co/datasets/OpenLLM-Ro/ro_gsm8k/blob/0e764eeab70a865dac5fc0aefeb84dbaf27de7df/test-00000-of-00001_ro.json) records at the same revision. The evaluator also uses `train` for few-shot examples. Retrieve the question and solution for each case by its `id` in the test file.
 
-| Câmp | Utilizare |
+| Field | Use |
 |---|---|
-| `id` (întreg) | Cheie împreună cu revizia și splitul. Numerotarea reîncepe de la 0 în fiecare split. |
-| `question` (text) | Enunțul integral, înainte de formatarea promptului. Comparăm separat enunțurile. |
-| `answer` (text) | Păstrăm originalul. Comparăm separat rezolvarea de până la ultimul marcaj și păstrăm valoarea finală pentru diagnostic. |
+| `id` (integer) | Combine with revision and split to form the key. IDs restart at 0 in each split. |
+| `question` (text) | Compare full questions separately before prompt formatting. |
+| `answer` (text) | Preserve the original. Compare the solution preceding the final marker separately and retain the final value for diagnosis. |
 
-În `train`, **2.627** de rezolvări au pe ultima linie `### ` și **4.846** au `#### `. În `test`, toate cele **1.319** au `#### `. Pentru separarea câmpurilor, folosiți ultima linie care începe cu exact trei sau patru caractere `#` urmate de spațiu. Păstrați marcajul găsit. Filtrul evaluatorului pentru predicții rămâne cel din configurația citată.
+In `train`, **2,627** answers use `### ` on the last line and **4,846** use `#### `. In `test`, all **1,319** use `#### `. Split at the last line starting with exactly three or four `#` characters followed by a space. Preserve the marker. Keep the configured prediction filter unchanged.
 
-Am verificat doar structura câmpurilor. Comparațiile între train și test pentru suprapuneri exacte, normalizate și aproximative rămân de făcut. Un rezultat numeric comun poate apărea în probleme diferite. La verificarea manuală păstrăm ambele ID-uri și câmpurile care au produs potrivirea.
+This check covers field structure only. Exact, normalized and approximate comparisons between train and test remain pending. Different questions can share a numeric answer. Retain both IDs and the matching fields for manual review.
 
-## Cum se verifică
+## Reproduction
 
-Din rădăcina proiectului, cu Python 3.10+ și acces la internet, rulați [scriptul de verificare](../scripts/ro_gsm8k.py). Scriptul descarcă configurația evaluatorului, fișierele RO de antrenare și test și testul EN la reviziile din linkuri. Verifică fiecare SHA-256 înainte de calcul.
+Run the [verification script](../scripts/ro_gsm8k.py) from the repository root with Python 3.10+ and internet access. It downloads the pinned evaluator configuration, Romanian train and test files and English test file. It checks each SHA-256 digest before calculation.
 
 ```sh
 python -m pip install PyYAML==6.0.3
 python scripts/ro_gsm8k.py
 ```
 
-**Prima variantă (`reference`) păstrează exact textul de după marcajul final din referința RO.** Întregul EN nu spune dacă traducerea a folosit punct, virgulă sau cifre fără separator. Aliniem testul RO după `id` cu poziția din [originalul EN](https://github.com/openai/grade-school-math/blob/3101c7d5072418e28b9008a6636bde82a006892c/grade_school_math/data/test.jsonl), de la zero. Verificăm valoarea întreagă și construim din ea doar celelalte patru variante.
+**The `reference` variant preserves the exact text after the final Romanian marker.** The English integer cannot tell us whether the translation used periods, commas or ungrouped digits. Align each RO test `id` to the zero-based position in the [English original](https://github.com/openai/grade-school-math/blob/3101c7d5072418e28b9008a6636bde82a006892c/grade_school_math/data/test.jsonl). Verify the integer and use it to construct only the other four variants.
 
-Scriptul aplică regulile din configurația fixată pentru o singură predicție construită per caz. Pentru numărătoarea marcajelor, citește ultima linie din `answer` în ambele fișiere RO, înainte de scorare. Afișează și cele nouă ID-uri respinse fără separatori.
+The script applies the pinned rules to one constructed prediction per case and variant. Before scoring, it counts markers on the last line of `answer` in both Romanian files. It also lists the nine IDs rejected without separators.
 
 ```text
 train: ###=2627, ####=4846, total=7473
 test: ###=0, ####=1319, total=1319
 ```
 
-După tabelul cu ID-uri, totalurile așteptate sunt:
+Expected totals after the ID table
 
 ```text
 reference: 1319/1319
@@ -78,4 +78,4 @@ dots: 1197/1319
 wrong_by_one: 0/1319
 ```
 
-Pentru ID-ul 249, comparați `#### 5600`, `#### 5,600`, `#### 5.600` și `#### 5601` cu răspunsul RO complet. Scorurile stricte așteptate sunt `0, 0, 1, 0`. Diagnosticul numeric separat dă `1, 1, 1, 0` pentru convenția de întreg confirmată aici.
+For ID 249, compare `#### 5600`, `#### 5,600`, `#### 5.600` and `#### 5601` against the full Romanian answer. Expected strict scores are `0, 0, 1, 0`. The separate numeric diagnostic gives `1, 1, 1, 0` under the confirmed integer convention.
