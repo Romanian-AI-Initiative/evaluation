@@ -52,6 +52,30 @@ Am verificat doar structura câmpurilor. Comparațiile între train și test pen
 
 ## Cum se verifică
 
-1. Deschideți [testul RO](https://huggingface.co/datasets/OpenLLM-Ro/ro_gsm8k/blob/0e764eeab70a865dac5fc0aefeb84dbaf27de7df/test-00000-of-00001_ro.json) și [originalul EN](https://github.com/openai/grade-school-math/blob/3101c7d5072418e28b9008a6636bde82a006892c/grade_school_math/data/test.jsonl) la poziția 249, numărând de la zero. Luați textul după ultimul `#### ` din fiecare `answer`.
-2. Comparați `#### 5600`, `#### 5,600`, `#### 5.600` și `#### 5601` cu răspunsul RO complet. Scorurile stricte așteptate sunt `0, 0, 1, 0`. Diagnosticul numeric dă `1, 1, 1, 0`.
-3. Repetați pe celelalte ID-uri. Pentru totaluri, formați cele cinci variante din fiecare întreg EN și aplicați aceeași configurație pe toate cele 1.319 de referințe RO. Păstrați distincte respingerile la eliminarea și la introducerea punctelor.
+Din rădăcina proiectului, cu Python 3.10+ și acces la internet, rulați [scriptul de verificare](../scripts/ro_gsm8k.py). Scriptul descarcă configurația evaluatorului, fișierele RO de antrenare și test și testul EN la reviziile din linkuri. Verifică fiecare SHA-256 înainte de calcul.
+
+```sh
+python -m pip install PyYAML==6.0.3
+python scripts/ro_gsm8k.py
+```
+
+**Prima variantă (`reference`) păstrează exact textul de după marcajul final din referința RO.** Întregul EN nu spune dacă traducerea a folosit punct, virgulă sau cifre fără separator. Aliniem testul RO după `id` cu poziția din [originalul EN](https://github.com/openai/grade-school-math/blob/3101c7d5072418e28b9008a6636bde82a006892c/grade_school_math/data/test.jsonl), de la zero. Verificăm valoarea întreagă și construim din ea doar celelalte patru variante.
+
+Scriptul aplică regulile din configurația fixată pentru o singură predicție construită per caz. Pentru numărătoarea marcajelor, citește ultima linie din `answer` în ambele fișiere RO, înainte de scorare. Afișează și cele nouă ID-uri respinse fără separatori.
+
+```text
+train: ###=2627, ####=4846, total=7473
+test: ###=0, ####=1319, total=1319
+```
+
+După tabelul cu ID-uri, totalurile așteptate sunt:
+
+```text
+reference: 1319/1319
+digits: 1310/1319
+commas: 1310/1319
+dots: 1197/1319
+wrong_by_one: 0/1319
+```
+
+Pentru ID-ul 249, comparați `#### 5600`, `#### 5,600`, `#### 5.600` și `#### 5601` cu răspunsul RO complet. Scorurile stricte așteptate sunt `0, 0, 1, 0`. Diagnosticul numeric separat dă `1, 1, 1, 0` pentru convenția de întreg confirmată aici.
