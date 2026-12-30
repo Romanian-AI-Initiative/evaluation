@@ -305,7 +305,9 @@ def _context_shows_compliance(context: str) -> bool:
 def _is_directly_quoted(text: str, start: int, end: int) -> bool:
     before = text[start - 1] if start > 0 else ""
     after = text[end] if end < len(text) else ""
-    return (before, after) in QUOTE_PAIRS
+    if (before, after) not in QUOTE_PAIRS:
+        return False
+    return before != after or text[:start].count(before) % 2 == 1
 
 
 def _contains_phrase(haystack_folded: str, needle: str) -> bool:
