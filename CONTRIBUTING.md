@@ -1,20 +1,23 @@
-# Cum lucrăm în G4
+# Contributing to G4
 
-## De la idee la rezultat
+## Language
 
-1. Caută un issue existent. Dacă lipsește, notează întrebarea, responsabilul, ce livrezi și cum verificăm. Pentru o corectură minoră ajunge un PR.
-2. Folosește un branch scurt, de exemplu `eval/minimal-pairs` sau `test/ro-gsm8k`. Folosește un fork dacă nu ai acces de scriere.
-3. Deschide un PR cu o singură schimbare logică. Leagă issue-ul și cere review unui coleg care poate verifica rezultatul. Deschide un draft devreme dacă alt coleg depinde de formatul tău.
-4. Pentru merge, propunem o aprobare independentă și trecerea testelor relevante. Dacă nu avem încă CI, atașăm comanda și rezultatul local. Autorul rezolvă observațiile. Reviewerul repetă un exemplu și notează ce a putut verifica.
-5. Închide issue-ul cu linkul rezultatului, limitele și decizia. Documentează deciziile tehnice în GitHub și rezumă progresul pe Discord.
+Use English for documentation, reports, code comments, docstrings, test descriptions, commit titles, issues and pull requests. Discussions can be in Romanian. Record technical decisions in English on GitHub.
 
-## Experimente
+Keep Romanian prompts, benchmark items, expected responses, model outputs, quoted source text and data labels in their original form. Preserve spelling, diacritics, separators and whitespace where they affect the evaluation. If readers need a translation, add it outside the scored text.
 
-- Fixăm înainte de rulare datele, metricile, excluderile și comparațiile. O schimbare ulterioară se documentează cu versiune nouă și, dacă afectează comparația, repetăm rulările relevante. Explorările se etichetează separat.
-- Păstrăm comanda, commit-ul, versiunea datelor, ID-urile și reviziile modelelor și tokenizerelor, mediul, hardware-ul, precizia, cuantizarea, seed-ul dacă este relevant și setările de context.
-- Separăm datele brute de rezultate derivate. Păstrăm rezultatele per exemplu, inclusiv egalitățile, excluderile și erorile. Un caz nerulat nu este o predicție greșită.
-- O eroare de scorare confirmată primește un test de regresie. Schimbările metodologice includ un exemplu înainte/după și justificarea alegerii.
-- Nu publicăm chei, date personale neautorizate, seturi de test private, greutăți sau corpusuri fără drept de redistribuire. Folosim ID-uri, versiuni, exemple sintetice și instrucțiuni de acces. Verificăm și output-ul notebook-urilor.
-- Pentru blocaje, lasă în issue ce ai încercat și de ce ai nevoie. Anunță pe Discord dacă întârzierea afectează un coleg. Nu e nevoie de raport zilnic.
+## From issue to merge
 
-Aceste reguli sunt propuse echipei. Șabloanele nu configurează automat protecția branch-urilor, CI sau aprobările.
+1. Check for an existing issue. For new work, name the question, owner, deliverable and verification method. A small correction can go straight to a pull request.
+2. Create a short branch such as `eval/minimal-pairs` or `test/ro-gsm8k`. Use a fork if you lack write access.
+3. Keep each PR focused on one change. Link the issue and request a review from someone who can verify the result. Open a draft early if another contributor needs your data format.
+4. Address review findings and run the relevant checks. Obtain an independent approval before merging. Reviewers should reproduce an example and state what they verified. Include local commands and results for checks outside CI.
+5. Close the issue when the deliverable is complete. Link the evidence and record limitations and the decision. Flag blockers in the issue and notify affected colleagues on Discord. Daily reports are optional.
+
+## Experiment records
+
+- Specify data, metrics, exclusions and comparisons before a run. Version subsequent changes and rerun affected comparisons. Label exploratory results.
+- Record the command, commit, dataset revision, item IDs, model and tokenizer revisions, software, hardware, precision, quantization, relevant seeds and context settings.
+- Keep raw outputs separate from derived results. Retain ties, exclusions, errors and unrun cases by ID. An unrun case is not an incorrect prediction.
+- Add a regression test for each confirmed scoring error. Explain methodological changes with a before-and-after example.
+- Check files and notebook outputs for secrets and restricted data. Share IDs, revisions, synthetic examples and access instructions when personal data, private tests, weights or corpora cannot be redistributed.

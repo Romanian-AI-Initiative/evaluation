@@ -1,43 +1,53 @@
-# Sprint 01 · Cinci issue-uri propuse
+# Sprint 01 · 29 December 2026 – 4 January 2027
 
-Termen comun 4 ianuarie 2027. Pe 30 decembrie propunem să schimbăm un exemplu complet de intrare și ieșire. Pe 3 ianuarie verificăm ce putem reproduce. Responsabilii pot delega verificările.
+**Lead — Lucian Blidar** · [GitHub issues](https://github.com/Romanian-AI-Initiative/evaluation/issues) track current status.
 
-## 1. Definirea protocolului și selecția benchmark-urilor
+Share one complete input and output on 30 December. Check independent reproduction on 3 January. On 4 January, present the evidence, limitations and outstanding work. Reviewers below are proposed.
 
-**Lucian Blidar** · Review propus de Alexandra și Mihai
+## [#1 · RAI Evaluation Framework v0.1](https://github.com/Romanian-AI-Initiative/evaluation/issues/1)
 
-- [ ] Documentează întrebarea, selecția testelor, metricile, condițiile de includere și separarea între evaluarea base și instruct.
-- [ ] Stabilește cu Alexandra și Robert formatul de ieșire înainte de rularea completă. Verifică dacă primul token al textului este inclus în scor.
-- [ ] Centralizează rezultatele, limitele și recomandarea pentru următorul sprint în RAI Evaluation Framework v0.1.
+**Lucian Blidar** · Review by Alexandra and Mihai
 
-## 2. Construirea celor 10 perechi și a scriptului de scorare
+- Document the research question, benchmark selection, metrics and inclusion rules. Distinguish base and instruction-tuned evaluations.
+- Agree on the output format with Alexandra and Robert before the full run. Verify that scoring includes the first text token.
+- Consolidate results, limitations and recommendations for the next sprint.
 
-**Alexandra Moldovan** · Review propus de Lucian, cu sprijin lingvistic G6 dacă este disponibil
+## [#2 · Romanian minimal pairs](https://github.com/Romanian-AI-Initiative/evaluation/issues/2)
 
-- [ ] Pregătește un exemplu complet pentru Robert, apoi 10 perechi originale cu ID, fenomen, etichetă și justificare. Un al doilea cititor verifică ambele forme.
-- [ ] Calculează log-probabilitatea însumată, marja brută și cea per byte, lungimile și preferința. Verifică inversarea semnului la schimbarea ordinii și egalitatea pentru texte identice.
-- [ ] Predă scriptul, comanda și exemplele cu licența sau proveniența consemnată.
+**Alexandra Moldovan** · Review by Lucian, with linguistic support from G6 if available
 
-## 3. Rularea pilotului pe cele două modele
+- Share one complete example with Robert, then deliver ten original pairs with IDs, phenomena, labels and rationales. Have a second reader check both conditions.
+- Report summed log probabilities, raw and per-byte margins, lengths and preferences. Reversing the subtraction must negate the margin. Swapping columns with their labels must preserve the verdict. Identical texts must tie.
+- Include the scoring script, command and source or licence for the examples.
 
-**Robert Vind-Gardoș** · Review propus de Alexandra
+## [#3 · G2–G4 data integrity](https://github.com/Romanian-AI-Initiative/evaluation/issues/3)
 
-- [ ] Confirmă identificatorii exacți și accesul la log-probabilități. Folosește același flux de evaluare cu și fără diacritice pentru fiecare model.
-- [ ] Rulează întâi o pereche. Extinde apoi la cele 10 ID-uri, două modele și două condiții. Marchează explicit combinațiile invalide, eșuate și nerulate.
-- [ ] Atașează raportul per ID, comparația pe subsetul comun și o comandă de reproducere. Dacă resursele sunt limitate, publică acoperirea reală.
+**Mihai-Adrian Mateescu** · Robert maps fields and Lucian reviews interpretation.
 
-## 4. Reproducerea celor 9 cazuri semnalate în ro_gsm8k
+- Use the [protocol](data-integrity-protocol.md) and [field mapping](ro-gsm8k.md) to record split versions and check the pinned G2 implementation.
+- Distinguish exact, normalized and approximate checks. Report thresholds, coverage, manual review cases and checks that have not run.
+- Demonstrate a known overlap and a shared-answer negative control on synthetic data. Report findings and limitations. Reuse the G2 toolkit.
 
-**Vlad Udrescu** · Robert furnizează o singură fișă de cazuri, utilizabilă și de Mihai
+## [#4 · Diacritics and tokenization](https://github.com/Romanian-AI-Initiative/evaluation/issues/4)
 
-- [ ] Leagă fiecare caz de ID-ul sursă, versiunea evaluatorului, ieșirea brută, extracția, referința, rezultatul observat și cel așteptat.
-- [ ] Verifică întâi dacă diferența apare la extragere, interpretare numerică sau comparație. Marchează ce ai reprodus, ce rămâne ambiguu și ce nu ai putut reproduce.
-- [ ] Scrie teste automate pentru cazurile verificate, inclusiv un control care trebuie respins. Documentează comanda și păstrează separat scorul original și cel revizuit.
+**Robert Vind-Gardoș** · Review by Alexandra
 
-## 5. Primul protocol de integritate G2–G4
+- Confirm model revisions and access to token log probabilities. Use the same pipeline for both conditions within each model.
+- Start with one pair, then cover ten IDs, two models and two conditions. Record invalid, failed and unrun combinations separately.
+- Provide results by ID, a matched comparison and a reproduction command. Report actual coverage and precision-sensitive cases.
 
-**Mihai.Adrian** · Robert documentează câmpurile, Lucian verifică interpretarea
+## [#5 · Numeric scoring regression tests](https://github.com/Romanian-AI-Initiative/evaluation/issues/5)
 
-- [ ] Documentează versiunile train/eval și maparea câmpurilor din ro_gsm8k. Verifică ce acoperă deja toolkit-ul G2 la o revizie fixată.
-- [ ] Definește separat verificările exacte, normalizate și aproximative, pragurile propuse, acoperirea și cazurile de review manual. Marchează funcțiile planificate care nu au fost rulate.
-- [ ] Demonstrează pe date sintetice o suprapunere cunoscută și un control negativ cu același rezultat. Include în raport acoperirea, suspiciunile și limitele. Nu copia implementarea G2.
+**Vlad Udrescu** · Robert maintains the [nine cases](ro-gsm8k.md) shared with Mihai.
+
+- Record source ID, evaluator revision, raw output, extraction, reference, observed score and expected score.
+- Locate discrepancies in extraction, numeric interpretation or comparison. Distinguish reproduced, ambiguous and unreproduced cases.
+- Automate verified cases with a negative control and a reproduction command. Preserve original scores alongside numeric diagnostics.
+
+## [#12 · Safety, robustness and adversarial evaluation](https://github.com/Romanian-AI-Initiative/evaluation/issues/12)
+
+**Ciprian Florea** · Review by Lucian · [Draft PR #7](https://github.com/Romanian-AI-Initiative/evaluation/pull/7)
+
+- Audit the reported 42-probe refusal baseline. Add regression cases for false task credit, marker handling, mismatched rubrics and missing seeds.
+- On matched clean and attacked examples, report per-seed coverage, security, utility, secure task completion, refusal and utility loss. Include an offline reproduction command.
+- Separate model-only results from G5 guardrail evaluation. Use synthetic controls and authorized saved outputs for this sprint.
