@@ -114,9 +114,9 @@ Repeated controls · N/A
 
 adj-01, adj-02, dem-01, dem-02, fi-01, fi-02, pers-01, pers-02, pos-01, pos-02
 
-- neurograf · IDs outside the subset · none
+- neurograf · Ineligible IDs · none
 - neurograf (sum) · flip 4/10 adj-02 (correct → incorrect, Δ=-5.90074), fi-01 (correct → incorrect, Δ=-7.30908), pers-01 (incorrect → correct, Δ=10.2704), pers-02 (correct → incorrect, Δ=-10.3657); tie_transition 0/10; stable 6/10 adj-01 (incorrect → incorrect, Δ=-4.59066), dem-01 (correct → correct, Δ=1.93836), dem-02 (incorrect → incorrect, Δ=-12.573), fi-02 (correct → correct, Δ=-3.64143), pos-01 (correct → correct, Δ=-0.768642), pos-02 (correct → correct, Δ=-1.53881)
 - neurograf (per_byte) · flip 5/10 adj-02 (correct → incorrect, Δ=-0.225407), dem-02 (correct → incorrect, Δ=-0.729235), fi-01 (correct → incorrect, Δ=-0.239032), pers-01 (incorrect → correct, Δ=0.380632), pers-02 (correct → incorrect, Δ=-0.323976); tie_transition 0/10; stable 5/10 adj-01 (incorrect → incorrect, Δ=-0.0915529), dem-01 (correct → correct, Δ=0.247339), fi-02 (correct → correct, Δ=-0.0556357), pos-01 (correct → correct, Δ=0.00247375), pos-02 (correct → correct, Δ=-0.0550734)
-- qwen · IDs outside the subset · none
+- qwen · Ineligible IDs · none
 - qwen (sum) · flip 3/10 adj-01 (correct → incorrect, Δ=-3.50086), dem-02 (correct → incorrect, Δ=-8.42644), pers-01 (correct → incorrect, Δ=-12.022); tie_transition 0/10; stable 7/10 adj-02 (correct → correct, Δ=0.809771), dem-01 (correct → correct, Δ=0.513748), fi-01 (correct → correct, Δ=5.1424), fi-02 (correct → correct, Δ=-2.94787), pers-02 (correct → correct, Δ=6.40233), pos-01 (incorrect → incorrect, Δ=-5.38937), pos-02 (correct → correct, Δ=-0.424684)
 - qwen (per_byte) · flip 2/10 dem-01 (incorrect → correct, Δ=0.222646), pers-01 (correct → incorrect, Δ=-0.377821); tie_transition 0/10; stable 8/10 adj-01 (incorrect → incorrect, Δ=-0.0460969), adj-02 (correct → correct, Δ=0.0110762), dem-02 (correct → correct, Δ=-0.394175), fi-01 (correct → correct, Δ=0.205452), fi-02 (correct → correct, Δ=-0.0650891), pers-02 (correct → correct, Δ=0.165563), pos-01 (incorrect → incorrect, Δ=-0.142538), pos-02 (correct → correct, Δ=-0.0110123)

@@ -89,10 +89,16 @@ def validate_row(row, expected):
     key = f"{row.get('pair_id')} {row.get('condition')}"
     if any(row.get(k) != value for k, value in expected.items() if k != "status"):
         raise ValueError(f"Misaligned rows: {key}")
-    if row["status"] in ("failed", "unrun", "excluded"):
+    if "reason" in expected:
+        if row != expected:
+            raise ValueError(f"Inconsistent status or exclusion: {key}")
         return
-    if row["status"] != "valid" or "reason" in expected:
-        raise ValueError(f"Ineligible score: {key}")
+    if row.get("status") == "failed" and isinstance(row.get("reason"), str):
+        if row != dict(expected, status="failed", reason=row["reason"]):
+            raise ValueError(f"Unexpected score on failed row: {key}")
+        return
+    if row.get("status") != "valid" or "reason" in row:
+        raise ValueError(f"Inconsistent status: {key}")
 
     def replay(text):
         side = "correct" if text == expected["texts"][expected["label"]] else "incorrect"
@@ -112,6 +118,7 @@ def report(runs):
     if not runs:
         raise ValueError("No inputs")
     pairs = runs[0]["pairs"]
+    reference = runs[0]["config"]
     names = set()
     eligible = {}
     lines = [f"# G4 · {len(pairs)} pairs · {' / '.join(run['config']['name'] for run in runs)}", ""]
@@ -120,8 +127,12 @@ def report(runs):
         name = config["name"]
         if name in names or run["pairs"] != pairs:
             raise ValueError("Repeated model or different input pairs")
+        for field, default in (("input_sha256", None), ("swap", False), ("only", None), ("prepare", False)):
+            if config.get(field, default) != reference.get(field, default):
+                raise ValueError(f"Different {field} for {name}")
         names.add(name)
-        expected = [r for p in pairs for r in prepare(p)]
+        backend = not config.get("prepare") and "load_error" not in config
+        expected = [r for p in pairs for r in prepare(p, only=config.get("only"), backend=backend)]
         if len(rows) != len(expected):
             raise ValueError("Misaligned rows")
         for row, ref in zip(rows, expected):
@@ -165,7 +176,8 @@ def report(runs):
         lines.extend(["## Common subset with changed text", "", ", ".join(sorted(common)) or "N/A", ""])
         for name, group in eligible.items():
             selection = {uid: group[uid] for uid in sorted(common)}
-            lines.append(f"- {name} · IDs outside the subset · {', '.join(p['id'] for p in pairs if p['id'] not in common) or 'none'}")
+            missing = [p["id"] for p in pairs if p["id"] not in group]
+            lines.append(f"- {name} · Ineligible IDs · {', '.join(missing) or 'none'}")
             for rule in RULES:
                 lines.append(f"- {name} ({rule}) · {changes(selection, rule)}")
     return "\n".join(lines) + "\n"

@@ -65,8 +65,12 @@ def load(name, device, *, fp32=False):
 
     # The FP32 checkpoint can otherwise queue several large casts at once.
     os.environ.setdefault("HF_DEACTIVATE_ASYNC_LOAD", "1")
-    import accelerate
     import torch
+
+    if device == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("CUDA is unavailable. Use --device cpu or a CUDA-enabled PyTorch runtime.")
+
+    import accelerate
     import transformers
     from transformers import AutoModelForCausalLM, AutoTokenizer
 

@@ -1,11 +1,14 @@
+import io
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from diacritics.inference import score_tokens
-from diacritics.pilot import measure, read_pairs, run
+from diacritics.pilot import main, measure, read_pairs, run
 from diacritics.report import changes, compare, mirrors, report, summary, transition
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,16 +22,23 @@ def fixed(text):
 class PilotTests(unittest.TestCase):
     def test_sprint_coverage_and_intersection(self):
         pairs = [dict(CONTROLS[0], id=f"p-{i}", family=f"family-{i}",
-                      a="Fetița a venit.", b="Fetița au venit.") for i in range(10)]
-        runs = [dict(config={"name": name}, rows=run(pairs, fixed), pairs=pairs)
-                for name in ("one", "two")]
+                      a=f"Fetița {i} a venit.", b=f"Fetița {i} au venit.") for i in range(10)]
+
+        def simulate(name, failing_text):
+            def observe(text):
+                if text == failing_text:
+                    raise RuntimeError("synthetic failure")
+                return fixed(text)
+
+            return dict(config={"name": name}, rows=run(pairs, observe), pairs=pairs)
+
+        runs = [simulate("one", pairs[0]["a"]), simulate("two", pairs[1]["a"])]
         self.assertEqual(sum(len(item["rows"]) for item in runs), 40)
-        runs[0]["rows"][1].update(status="failed", reason="synthetic failure")
-        runs[1]["rows"][2].update(status="unrun", reason="synthetic omission")
         output = report(runs)
         self.assertIn("stable 8/8", output)
         self.assertIn("stable 9/9", output)
-        self.assertIn("p-0, p-1", output)
+        self.assertIn("- one · Ineligible IDs · p-0\n", output)
+        self.assertIn("- two · Ineligible IDs · p-1\n", output)
 
     def test_protocol(self):
         rows = run(CONTROLS, fixed)
@@ -108,6 +118,66 @@ class PilotTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "correct"):
                     report([dict(saved, rows=[rows[0], dict(row, correct=obs)])])
 
+    def test_report_rejects_relabelled_scores(self):
+        rows = run(CONTROLS, fixed)
+        saved = dict(config={"name": "qwen"}, pairs=CONTROLS, rows=rows)
+        for status in ("excluded", "unrun", "failed"):
+            with self.subTest(status=status), self.assertRaisesRegex(ValueError, "aux-01 original"):
+                edited = dict(rows[0], status=status, reason="edited")
+                report([dict(saved, rows=[edited, *rows[1:]])])
+        omitted = run(CONTROLS, None)
+        for status in ("excluded", "unrun"):
+            with self.subTest(status=status), self.assertRaisesRegex(ValueError, "aux-01 original"):
+                edited = dict(omitted[0], status=status)
+                report([dict(saved, rows=[edited, *rows[1:]])])
+        with self.assertRaisesRegex(ValueError, "pair-01 stripped"):
+            report([dict(saved, rows=[*rows[:-1], dict(rows[-1], status="unrun")])])
+
+    def test_report_checks_run_settings(self):
+        config = dict(name="one", input_sha256="a" * 64)
+        saved = dict(config=config, pairs=CONTROLS, rows=run(CONTROLS, fixed))
+        for field, value in (("input_sha256", "b" * 64), ("swap", True), ("only", "aux-01"), ("prepare", True)):
+            other = dict(config, name="two", **{field: value})
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, field):
+                report([saved, dict(saved, config=other)])
+
+    def test_report_accepts_preparation_and_smoke_test(self):
+        for config, rows in [(dict(prepare=True), run(CONTROLS, None)),
+                             (dict(only="aux-01"), run(CONTROLS, fixed, "aux-01"))]:
+            self.assertIn("unrun", report([dict(config=dict(config, name="one"), pairs=CONTROLS, rows=rows)]))
+
+    def test_missing_review_identifies_pair_and_condition(self):
+        pair = CONTROLS[0].copy()
+        del pair["review"]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "pairs.jsonl"
+            for condition in ("original", "stripped"):
+                path.write_text(json.dumps(pair), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, f"review[.]{condition}.*aux-01"):
+                    read_pairs(path)
+                pair["review"] = {"original": "valid"}
+
+    def test_cuda_unavailable_records_load_failure(self):
+        torch = SimpleNamespace(cuda=SimpleNamespace(is_available=lambda: False))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "result.json"
+            args = ["pilot", str(ROOT / "diacritics/protocol.jsonl"), str(path),
+                    "--model", "qwen", "--device", "cuda"]
+            with (
+                patch.dict(sys.modules, torch=torch),
+                patch.object(sys, "argv", args),
+                patch("sys.stderr", new_callable=io.StringIO) as errors,
+                patch("sys.stdout", new_callable=io.StringIO),
+            ):
+                with self.assertRaises(SystemExit) as exit_code:
+                    main()
+            self.assertEqual(exit_code.exception.code, 1)
+            self.assertIn("CUDA is unavailable", errors.getvalue())
+            saved = json.loads(path.read_bytes())
+            self.assertEqual(saved["config"]["load_error"], "RuntimeError")
+            self.assertEqual(saved["rows"], run(CONTROLS, None))
+            self.assertIn("unrun 2", report([saved]))
+
     def test_duplicate(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "pairs.jsonl"
@@ -118,7 +188,7 @@ class PilotTests(unittest.TestCase):
     def test_common_subset(self):
         pairs = [dict(CONTROLS[0], a="Băiatul a venit.", b="Băiatul au venit.")]
         full = dict(config={"name": "one"}, rows=run(pairs, fixed), pairs=pairs)
-        missing = dict(config={"name": "two"}, rows=run(pairs, None), pairs=pairs)
+        missing = dict(config={"name": "two", "load_error": "RuntimeError"}, rows=run(pairs, None), pairs=pairs)
         self.assertIn("Common subset with changed text\n\nN/A", report([full, missing]))
         with self.assertRaises(ValueError):
             report([full, full])

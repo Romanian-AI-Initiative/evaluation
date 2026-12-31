@@ -86,9 +86,9 @@ Repeated controls · 2/2 identical, differences · none
 
 N/A
 
-- neurograf · IDs outside the subset · aux-01, aux-02, pair-01
+- neurograf · Ineligible IDs · aux-01, aux-02, pair-01
 - neurograf (sum) · N/A
 - neurograf (per_byte) · N/A
-- qwen · IDs outside the subset · aux-01, aux-02, pair-01
+- qwen · Ineligible IDs · aux-01, aux-02, pair-01
 - qwen (sum) · N/A
 - qwen (per_byte) · N/A

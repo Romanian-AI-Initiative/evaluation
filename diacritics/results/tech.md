@@ -78,9 +78,9 @@ Repeated controls · N/A
 
 tech-01
 
-- neurograf · IDs outside the subset · none
+- neurograf · Ineligible IDs · none
 - neurograf (sum) · flip 0/1; tie_transition 0/1; stable 1/1 tech-01 (correct → correct, Δ=-0.717206)
 - neurograf (per_byte) · flip 0/1; tie_transition 0/1; stable 1/1 tech-01 (correct → correct, Δ=-0.0265646)
-- qwen · IDs outside the subset · none
+- qwen · Ineligible IDs · none
 - qwen (sum) · flip 0/1; tie_transition 0/1; stable 1/1 tech-01 (correct → correct, Δ=-4.43256)
 - qwen (per_byte) · flip 1/1 tech-01 (correct → incorrect, Δ=-0.274503); tie_transition 0/1; stable 0/1

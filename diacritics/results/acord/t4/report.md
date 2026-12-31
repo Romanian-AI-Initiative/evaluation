@@ -82,9 +82,9 @@ Repeated controls · N/A
 
 acord-01, acord-02
 
-- neurograf · IDs outside the subset · none
+- neurograf · Ineligible IDs · none
 - neurograf (sum) · flip 0/2; tie_transition 0/2; stable 2/2 acord-01 (correct → correct, Δ=-3.0003), acord-02 (correct → correct, Δ=-4.27255)
 - neurograf (per_byte) · flip 0/2; tie_transition 0/2; stable 2/2 acord-01 (correct → correct, Δ=-0.115373), acord-02 (correct → correct, Δ=-0.167198)
-- qwen · IDs outside the subset · none
+- qwen · Ineligible IDs · none
 - qwen (sum) · flip 0/2; tie_transition 0/2; stable 2/2 acord-01 (correct → correct, Δ=-0.834508), acord-02 (correct → correct, Δ=-5.4571)
 - qwen (per_byte) · flip 0/2; tie_transition 0/2; stable 2/2 acord-01 (correct → correct, Δ=-0.0928414), acord-02 (correct → correct, Δ=-0.226249)

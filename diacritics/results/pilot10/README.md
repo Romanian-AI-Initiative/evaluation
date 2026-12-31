@@ -49,30 +49,10 @@ The [replay](../../replay_fp32.py) checks the input hash before loading Qwen. It
 
 ## Verify the saved scores offline
 
-The ten [#2](https://github.com/Romanian-AI-Initiative/evaluation/issues/2) pairs were reviewed by two readers in both conditions. The [earlier controls](../acord/README.md) are separate. [scores.jsonl](scores.jsonl) records the token scores for each run, ID and condition. Run this from this directory with Python 3.10+ to verify the 80 BF16 and two FP32 records.
+The ten [#2](https://github.com/Romanian-AI-Initiative/evaluation/issues/2) pairs were reviewed by two readers in both conditions. The [earlier controls](../acord/README.md) are separate. [scores.jsonl](scores.jsonl) records the token scores for each run, ID and condition. CI runs the [offline test](../../../tests/test_diacritics_pilot10.py) on all 80 BF16 and two FP32 records. To repeat it from the repository root with Python 3.10+ and the standard library, run
 
-```python
-from pathlib import Path
-import json, math
-
-rows = {}
-for line in Path("scores.jsonl").read_text(encoding="utf-8").splitlines():
-    row = json.loads(line)
-    key = (row["run"], row["pair_id"], row["condition"])
-    assert key not in rows
-    a, b = row["correct"], row["incorrect"]
-    for side in (a, b):
-        assert len(side["logp"]) == side["tokens"]
-        assert math.fsum(side["logp"]) == side["logp_sum"]
-    x, y = a["logp_sum"], b["logp_sum"]
-    assert x - y == row["margin"]
-    assert x / a["bytes_utf8"] - y / b["bytes_utf8"] == row["margin_per_byte"]
-    assert row["margin"] != 0 and row["margin_per_byte"] != 0
-    rows[key] = (row["margin"] > 0, row["margin_per_byte"] > 0)
-
-cpu = {(name.removeprefix("cpu-"), uid, cond): v for (name, uid, cond), v in rows.items() if name.startswith("cpu-bf16-")}
-t4 = {(name.removeprefix("t4-"), uid, cond): v for (name, uid, cond), v in rows.items() if name.startswith("t4-bf16-")}
-assert len(rows) == 82 and len(cpu) == 40 and cpu == t4
-assert rows["cpu-fp32-qwen", "pos-01", "original"] == (False, False)
-assert rows["cpu-fp32-qwen", "pers-01", "original"] == (True, False)
+```sh
+python -m unittest discover -s tests -p test_diacritics_pilot10.py -v
 ```
+
+The test checks the input hash, token counts, UTF-8 lengths and both margins. It verifies the BF16 totals above, compares CPU and T4 choices pair by pair and checks both FP32 decisions.

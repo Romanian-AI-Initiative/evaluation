@@ -30,6 +30,8 @@ def read_pairs(path):
             raise ValueError(f"Duplicate ID: {p['id']}")
         seen.add(p["id"])
         for condition in CONDITIONS:
+            if not isinstance(p.get("review"), dict) or condition not in p["review"]:
+                raise ValueError(f"Missing review.{condition} for {p['id']}")
             review = p["review"][condition]
             if review not in ("valid", "ambiguous", "invalid", "pending"):
                 raise ValueError(f"Unknown review for {p['id']}")
@@ -49,7 +51,7 @@ def swap(pair):
     return dict(pair, a=pair["b"], b=pair["a"], correct=label)
 
 
-def prepare(p):
+def prepare(p, *, only=None, backend=True):
     original = {k: unicodedata.normalize("NFC", p[k]).translate(CEDILLA) for k in SIDES}
     stripped = {k: value.translate(ROMANIAN) for k, value in original.items()}
     for condition, texts in zip(CONDITIONS, (original, stripped)):
@@ -62,6 +64,10 @@ def prepare(p):
         elif review != "valid":
             row.update(status="unrun" if review == "pending" else "excluded",
                        reason=review, detail=p["reason"])
+        elif only and p["id"] != only:
+            row["reason"] = "outside_smoke_test"
+        elif not backend:
+            row["reason"] = "no_backend"
         yield row
 
 
@@ -98,19 +104,14 @@ def evaluate(row, observe):
 def run(pairs, observe, only=None):
     rows = []
     for pair in pairs:
-        for row in prepare(pair):
+        for row in prepare(pair, only=only, backend=observe is not None):
             rows.append(row)
-            if row["status"] != "unrun" or "reason" in row:
+            if "reason" in row:
                 continue
-            if only and pair["id"] != only:
-                row["reason"] = "outside_smoke_test"
-            elif observe is None:
-                row["reason"] = "no_backend"
-            else:
-                try:
-                    evaluate(row, observe)
-                except (ValueError, RuntimeError) as error:
-                    row.update(status="failed", reason=str(error))
+            try:
+                evaluate(row, observe)
+            except (ValueError, RuntimeError) as error:
+                row.update(status="failed", reason=str(error))
     return rows
 
 
