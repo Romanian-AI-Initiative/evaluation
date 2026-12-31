@@ -10,3 +10,4 @@ data/raw/
 checkpoints/
 *.safetensors
 *.gguf
+CLAUDE.md
