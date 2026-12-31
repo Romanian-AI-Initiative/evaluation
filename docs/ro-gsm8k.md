@@ -36,6 +36,27 @@ In [configuration 1.0](https://github.com/OpenLLM-Ro/lm-evaluation-harness/blob/
 
 Keep the original score. For these nine cases, compare integers separately after checking thousands grouping and the English source value. Accept ungrouped digits as well. Refer ambiguous periods for manual review. See the [integer, decimal and unknown-convention controls](../examples/controls.jsonl).
 
+## Numeric diagnostic rules
+
+`numeric_verdict` in the [script](../scripts/ro_gsm8k.py) compares the extracted value with the reference and returns `equal`, `different` or `review`. It runs beside the strict score and never changes it.
+
+| Rule | Reading of `5.600` | Use |
+|---|---|---|
+| `integer_dot_groups_thousands` | 5600 | The integer is confirmed by the EN source, as for the nine IDs |
+| `dot_is_decimal` | 5.6 | The source uses a decimal period |
+| `unspecified` | Either | Returns a verdict only if both readings agree, otherwise `review` |
+
+- Accept ungrouped digits, or a first group of one to three digits without a leading zero followed by groups of exactly three.
+- Use one thousands separator per number. Reject wrong grouping such as `12.34.567` and mixed separators such as `1.234,567.890`.
+- Commas group thousands under every rule, as in the evaluator, which removes them. Decimal commas such as `5,6` are not supported and count as malformed.
+- Ignore periods and commas after the last digit. A malformed prediction is `different`. A malformed reference is `review`.
+
+The [regression tests](../tests/test_ro_gsm8k_scoring.py) cover the nine IDs, their incorrect controls and these rules offline, without PyYAML or dataset downloads.
+
+```sh
+python -m unittest discover -s tests -p "test_ro_gsm8k*.py" -v
+```
+
 ## Train and test fields for G2
 
 We checked the structure of all 7,473 [train](https://huggingface.co/datasets/OpenLLM-Ro/ro_gsm8k/blob/0e764eeab70a865dac5fc0aefeb84dbaf27de7df/train-00000-of-00001_ro.json) records and 1,319 [test](https://huggingface.co/datasets/OpenLLM-Ro/ro_gsm8k/blob/0e764eeab70a865dac5fc0aefeb84dbaf27de7df/test-00000-of-00001_ro.json) records at the same revision. The evaluator also uses `train` for few-shot examples. Retrieve the question and solution for each case by its `id` in the test file.
