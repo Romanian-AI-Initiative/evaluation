@@ -1,22 +1,34 @@
 # RAI · G4 · Evaluation & Benchmarking
 
-**Sprint 01 · 4 ianuarie 2027 · Lead G4 — Lucian Blidar**
+**Sprint 01 · 4 January 2027 · G4 lead — Lucian Blidar**
 
-Ce se schimbă când modificăm scrierea textului sau regula de scorare, păstrând același model? Pentru primul sprint verificăm metoda pe 10 perechi minimale. Separat, investigăm scorarea numerică în `ro_gsm8k` și verificările de integritate împreună cu G2.
+How often does a model change its preferred sentence when we remove Romanian diacritics or change the scoring rule? Our first pilot uses ten minimal pairs to check the evaluation method. We also investigate numeric scoring, train–test overlap and whether a model completes a legitimate task under attack.
 
-## De unde începem
+## Start here
 
-1. [Cele cinci sarcini pentru Sprint 01](docs/sprint-01.md) pot fi copiate în GitHub Issues. Responsabilitățile sunt confirmate. Termenele intermediare și criteriile tehnice sunt propuneri.
-2. [Protocolul pilotului](docs/protocol.md) fixează comparațiile și rezultatele pe care le păstrăm. Lucian centralizează deciziile pentru RAI Evaluation Framework v0.1.
-3. [Cum contribuim](CONTRIBUTING.md) descrie fluxul de lucru. Directorul examples conține exclusiv date sintetice. Niciun scor nu provine de la modelele vizate.
-4. Pentru contractul de date, consultați [exemplul de rezultat](examples/pair-result.json) și [cazurile de control](examples/controls.jsonl).
+- [Sprint plan](docs/sprint-01.md) lists owners, deliverables and review dates.
+- [Pilot protocol](docs/protocol.md) defines the comparisons, metrics and exclusions for the minimal pairs. See the [sample result](examples/pair-result.json) and [controls](examples/controls.jsonl). Files in `examples/` are synthetic.
+- [Numeric scoring in ro_gsm8k](docs/ro-gsm8k.md) documents nine regression cases and the fields used for integrity checks.
+- [G2–G4 data integrity protocol](docs/data-integrity-protocol.md) describes how to investigate overlap and report coverage.
+- [Safety pilot proposal](https://github.com/Romanian-AI-Initiative/evaluation/pull/7) separates security from task utility.
+- [Contributing](CONTRIBUTING.md) covers the review process, language convention and evidence required for experiments.
 
-## Ce prezentăm pe 4 ianuarie
+## Run the local checks
 
-Un exemplu reprodus de un coleg, rezultatele pe perechi, o verificare numerică, o demonstrație a protocolului cu G2 și limitele constatate. Raportăm separat ce este încă în lucru.
+From the repository root, run the following command with Python 3.10 or later.
 
-## Repere
+```sh
+python -m unittest discover -s tests -v
+```
 
-- [BLiMP](https://aclanthology.org/2020.tacl-1.25/) — evaluarea prin perechi minimale.
-- [Ueda et al. (2024)](https://aclanthology.org/2024.lrec-main.1410/) — efectul lungimii în tokeni.
-- [SFT Dataset Quality Toolkit](https://github.com/Romanian-AI-Initiative/sft-quality-toolkit) — colaborare G2. Verificăm versiunea și funcțiile disponibile înainte de integrare.
+The [numeric audit](docs/ro-gsm8k.md#reproduction) has separate installation and download instructions.
+
+## 4 January review
+
+Bring an independently reproduced example, per-pair results, a numeric regression case, a synthetic G2 demonstration and the safety controls. Report missing work and limitations separately. Lucian will consolidate the decisions in RAI Evaluation Framework v0.1.
+
+## References
+
+- [BLiMP](https://aclanthology.org/2020.tacl-1.25/) — minimal pair evaluation.
+- [Ueda et al. (2024)](https://aclanthology.org/2024.lrec-main.1410/) — token length effects.
+- [SFT Dataset Quality Toolkit](https://github.com/Romanian-AI-Initiative/sft-quality-toolkit) — G2 implementation. Check the pinned version and supported operations before integration.

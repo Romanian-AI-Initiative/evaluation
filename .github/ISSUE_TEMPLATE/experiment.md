@@ -1,17 +1,17 @@
 ---
-name: Experiment sau sarcină G4
-about: Definim o contribuție verificabilă
+name: G4 experiment or task
+about: Define a question, deliverable and verification method
 title: "[G4] "
 ---
 
-**Întrebare și decizie pe care o susține**
+## Question and decision
 
-**Responsabil, coleg pentru review și termen**
+## Owner, reviewer and due date
 
-**Intrări, proveniență și dependențe**
+## Inputs, provenance and dependencies
 
-**Ce comparăm și ce menținem fix**
+## What changes and what stays fixed
 
-**Rezultat așteptat și cum îl verificăm**
+## Expected result and verification
 
-**Blocaje sau resurse necesare**
+## Blockers or resources needed
