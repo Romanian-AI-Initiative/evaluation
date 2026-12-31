@@ -39,7 +39,7 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(rows[5]["reason"], "collision")
         self.assertEqual(rows[5]["texts"], {"a": "fata", "b": "fata"})
         self.assertEqual(compare(rows), {})
-        self.assertIn("egalități 4", summary(rows, "sum"))
+        self.assertIn("ties 4", summary(rows, "sum"))
         self.assertEqual(summary(rows[4:], "sum"), "N/A")
 
     def test_fixture_and_swap(self):
@@ -84,6 +84,30 @@ class PilotTests(unittest.TestCase):
         p = dict(CONTROLS[0], review={"original": "valid", "stripped": "pending"}, reason="review")
         self.assertEqual(run([p], fixed)[1]["status"], "unrun")
 
+    def test_report_rejects_inconsistent_scores(self):
+        pairs = read_pairs(ROOT / "diacritics/results/tech.jsonl")
+        rows = run(pairs, lambda text: dict(fixed(text), logp=[-2.0 if " au " in text else -1.95]))
+        saved = dict(config={"name": "qwen"}, pairs=pairs, rows=rows)
+        row = rows[1]
+        self.assertLess(row["margin_per_byte"], 0)
+        self.assertIn("correct → incorrect", report([saved]))
+        for field in ("preference_per_byte", "preference_sum", "margin", "margin_per_byte",
+                      "delta_tokens", "delta_bytes"):
+            with self.subTest(field=field):
+                bad = dict(row)
+                if field.startswith("preference"):
+                    bad[field] = "incorrect" if row[field] == "correct" else "correct"
+                else:
+                    bad[field] = row[field] + 1
+                with self.assertRaisesRegex(ValueError, field):
+                    report([dict(saved, rows=[rows[0], bad])])
+        for field in ("tokens", "bytes_utf8", "logp_sum", "logp"):
+            with self.subTest(field=field):
+                obs = row["correct"].copy()
+                obs[field] = [-3.0] if field == "logp" else obs[field] + 1
+                with self.assertRaisesRegex(ValueError, "correct"):
+                    report([dict(saved, rows=[rows[0], dict(row, correct=obs)])])
+
     def test_duplicate(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "pairs.jsonl"
@@ -95,7 +119,7 @@ class PilotTests(unittest.TestCase):
         pairs = [dict(CONTROLS[0], a="Băiatul a venit.", b="Băiatul au venit.")]
         full = dict(config={"name": "one"}, rows=run(pairs, fixed), pairs=pairs)
         missing = dict(config={"name": "two"}, rows=run(pairs, None), pairs=pairs)
-        self.assertIn("Subset comun cu text modificat\n\nN/A", report([full, missing]))
+        self.assertIn("Common subset with changed text\n\nN/A", report([full, missing]))
         with self.assertRaises(ValueError):
             report([full, full])
         with self.assertRaises(ValueError):
@@ -103,8 +127,8 @@ class PilotTests(unittest.TestCase):
 
     def test_mirror(self):
         rows = run(CONTROLS, lambda text: dict(fixed(text), logp=[-2.0 if " au " in text else -1.0]))
-        self.assertIn("aceeași formă 1/1 aux", mirrors(rows[::2], "sum"))
-        self.assertIn("egalități 0", summary(rows[::2], "sum"))
+        self.assertIn("same form 1/1 aux", mirrors(rows[::2], "sum"))
+        self.assertIn("ties 0", summary(rows[::2], "sum"))
 
     def test_first_and_last_text_token(self):
         try:

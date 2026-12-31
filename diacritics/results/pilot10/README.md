@@ -1,47 +1,55 @@
-# Acord gramatical pe 10 perechi românești
+# Romanian agreement on ten minimal pairs
 
-Ambele modele au preferat aceleași variante pe CPU și pe Tesla T4 în toate cele 40 de comparații BF16, după ambele reguli de scorare. Eliminarea diacriticelor a schimbat alegerea mai des la Neurograf pe acest set. Zece perechi din cinci familii sunt prea puține pentru un clasament general.
+Both models chose the same alternatives on Windows CPU and Colab Tesla T4 for all 40 BF16 comparisons under both rules. Removing diacritics changed more choices for Neurograf in this sample. Ten pairs across five families cannot establish a model ranking.
 
-## Când preferă modelul forma corectă?
+## BF16 results
 
-Fiecare rând compară aceleași 10 ID-uri. Cele două reguli folosesc aceleași log-probabilități. Ultimele două coloane arată cum se schimbă alegerea când scoatem diacriticele.
-
-| Model | Scor | Cu diacritice | Fără diacritice | Corect → greșit | Greșit → corect |
+| Model | Score | Original | Stripped | Correct → incorrect | Incorrect → correct |
 |---|---|---:|---:|---|---|
-| Neurograf | Sumă brută | 7/10 | 5/10 | fi-01, adj-02, pers-02 | pers-01 |
-| Neurograf | Pe byte | 8/10 | 5/10 | fi-01, adj-02, pers-02, dem-02 | pers-01 |
-| Qwen | Sumă brută | 9/10 | 6/10 | adj-01, pers-01, dem-02 | niciunul |
-| Qwen | Pe byte | 7/10 | 7/10 | pers-01 | dem-01 |
+| Neurograf | Raw sum | 7/10 | 5/10 | fi-01, adj-02, pers-02 | pers-01 |
+| Neurograf | Per byte | 8/10 | 5/10 | fi-01, adj-02, pers-02, dem-02 | pers-01 |
+| Qwen | Raw sum | 9/10 | 6/10 | adj-01, pers-01, dem-02 | none |
+| Qwen | Per byte | 7/10 | 7/10 | pers-01 | dem-01 |
 
-La Qwen, scorul pe byte rămâne 7/10, dar două alegeri se schimbă în sensuri opuse. Toate perechile au text modificat în ambele variante după eliminarea diacriticelor. Fiecare mediu are 40 de rezultate valide din 40, fără egalități, excluderi, erori sau cazuri nerulate.
+Both sentences changed in every pair. Each environment produced 40 valid results with no ties, exclusions, failures or missing scores. Qwen's per-byte total hides two opposite changes.
 
-## Cât diferă marjele între CPU și Colab?
+The raw margin is the difference in summed log probabilities, correct minus incorrect, in nats. For the per-byte margin, divide each sum by its own UTF-8 byte length before subtracting. A positive margin favors the correct form. We use unrounded values.
 
-La rulările pe [CPU local cu Windows](cpu.md) și în [Colab pe Tesla T4](colab.md) am folosit aceleași revizii ale modelelor și tokenizatoarelor. Am verificat că tokenii coincid pentru toate variantele. Pe T4, Qwen a păstrat stratul de embedding pe CPU. Versiunile PyTorch diferă între medii.
+## CPU and T4 differences
 
-| Model | Cea mai mare diferență absolută a marjei brute | Cea mai mare diferență absolută a marjei pe byte |
+The [CPU](cpu.md) and [T4](colab.md) runs used the same model and tokenizer revisions. All token IDs matched across environments. Qwen kept its input embedding on CPU on the T4. PyTorch versions differed.
+
+| Model | Max absolute raw difference | Max absolute per-byte difference |
 |---|---|---|
-| Neurograf | 0,740063 (fi-02, cu diacritice) | 0,022633 (pos-02, fără diacritice) |
-| Qwen | 1,093913 (fi-01, fără diacritice) | 0,037721 (fi-01, fără diacritice) |
+| Neurograf | 0.740063 (fi-02, original) | 0.022633 (pos-02, stripped) |
+| Qwen | 1.093913 (fi-01, stripped) | 0.037721 (fi-01, stripped) |
 
-Am comparat forma corectă cu cea greșită. Marja brută este diferența dintre sumele log-probabilităților, în nats. Pentru marja pe byte împărțim fiecare sumă la propria lungime UTF-8 înainte de scădere. Semnul pozitiv indică forma corectă. Folosim marjele nerotunjite pentru decizie.
+## Qwen FP32 spot checks
 
-## Qwen în FP32 pe CPU
+We selected two original-spelling pairs after seeing opposite BF16 per-byte choices on Windows and Apple M3 in [#9](https://github.com/Romanian-AI-Initiative/evaluation/pull/9). On M3, Qwen chose the correct form for `pos-01` and the incorrect one for `pers-01`. The table shows our Windows and T4 runs. FP32 is the numerical reference for this pilot. Only the two selected original pairs have local FP32 results.
 
-Am selectat două perechi cu diacritice pentru care scorul pe byte a dus la alegeri diferite pe CPU local și pe Mac M3 în BF16. Pe Mac, Qwen a preferat forma corectă la `pos-01` și forma greșită la `pers-01`. Pe CPU local și pe T4 în BF16 a ales invers. Coloanele BF16 de mai jos provin din rulările noastre. În FP32 am verificat doar aceste două perechi pe CPU local. Am folosit aceiași tokeni și aceeași revizie Qwen. Am convertit în FP32 ponderile BF16 din checkpoint la intrarea în fiecare modul și le-am trecut înapoi în BF16 după calcul, pentru a limita memoria ocupată. Activările și calculele au fost în FP32.
-
-| ID | CPU BF16 pe byte | T4 BF16 pe byte | CPU FP32 pe byte | CPU FP32 brut |
+| ID | CPU BF16 per byte | T4 BF16 per byte | CPU FP32 per byte | CPU FP32 raw |
 |---|---:|---:|---:|---:|
-| pos-01 | -0,019393 | -0,021818 | -0,020854 | -2,616101 |
-| pers-01 | +0,012271 | +0,003014 | -0,043166 | +2,996223 |
+| pos-01 | -0.019393 | -0.021818 | -0.020854 | -2.616101 |
+| pers-01 | +0.012271 | +0.003014 | -0.043166 | +2.996223 |
 
-La `pers-01`, doar preferința pe byte se inversează între BF16 și FP32 pe CPU. Suma brută favorizează forma corectă în toate cele trei rulări. La `pos-01`, ambele reguli favorizează forma greșită în toate cele trei rulări. Cele două exemple au fost selectate după observarea diferențelor.
+At `pers-01` the raw score favors the correct form in all three runs. Only the per-byte preference flips between BF16 and FP32 on CPU. At `pos-01` both rules favor the wrong form throughout.
 
-## Verificarea scorurilor
+### Reproduce the FP32 checks
 
-Setul pentru [#2](https://github.com/Romanian-AI-Initiative/evaluation/issues/2) are 10 perechi din cinci familii, verificate de doi cititori în ambele condiții. Cele două controale de acord din [rularea anterioară](../acord/README.md) sunt separate. SHA-256 al fișierului validat este `1ac9f579274f56227d91d1febb1d49fbae8ff9af7b638e742b00707302ea6a4a`. Versiunea, mediul și reviziile sunt în [config.json](config.json). Publicăm [scorurile pe token](scores.jsonl) fără enunțuri și fără ID-urile tokenilor, până la publicarea setului în [PR #9](https://github.com/Romanian-AI-Initiative/evaluation/pull/9).
+Use the CPU versions in [config.json](config.json) and six threads. From the repository root, export the exact LF bytes of the [#9 input](https://github.com/Romanian-AI-Initiative/evaluation/pull/9) with Git Bash or another byte-preserving shell. The input SHA-256 is `1ac9f579274f56227d91d1febb1d49fbae8ff9af7b638e742b00707302ea6a4a`.
 
-Fiecare linie din fișier corespunde unei combinații de rulare, ID și condiție. Pentru a verifica cele 80 de înregistrări BF16 și cele două verificări FP32, rulați din acest director cu Python 3.10+.
+```sh
+git fetch origin 38b1b219a0c71af22c77c3246b84fad24f87e3ef
+git show 38b1b219a0c71af22c77c3246b84fad24f87e3ef:minimal_pairs/pairs.jsonl > pairs.jsonl
+python -m diacritics.replay_fp32 pairs.jsonl
+```
+
+The [replay](../../replay_fp32.py) checks the input hash before loading Qwen. It uses the same prefix, tokenizer, checkpoint revision and eager attention as the CPU run. The checkpoint stays in BF16 storage. Hooks widen the embedding, each decoder layer, final norm and output head to FP32 just before use and restore BF16 storage afterwards. Activations stay in FP32 between stages. The script prints the environment and both margins and requires exact agreement with the saved token log probabilities. Other CPU kernels or versions can differ.
+
+## Verify the saved scores offline
+
+The ten [#2](https://github.com/Romanian-AI-Initiative/evaluation/issues/2) pairs were reviewed by two readers in both conditions. The [earlier controls](../acord/README.md) are separate. [scores.jsonl](scores.jsonl) records the token scores for each run, ID and condition. Run this from this directory with Python 3.10+ to verify the 80 BF16 and two FP32 records.
 
 ```python
 from pathlib import Path

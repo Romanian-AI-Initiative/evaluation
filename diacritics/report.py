@@ -5,7 +5,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import mean
 
-from diacritics.pilot import CONDITIONS, prepare
+from diacritics.pilot import CONDITIONS, evaluate, prepare
 
 RULES = ("sum", "per_byte")
 
@@ -34,7 +34,7 @@ def summary(rows, rule):
     counts = Counter(r["preference_" + rule] for r in valid)
     margin = "margin" if rule == "sum" else "margin_per_byte"
     avg = mean(r[margin] for r in valid)
-    return f"{counts['correct']}/{len(valid)}, egalități {counts['tie']}, marjă medie {avg:.6g}"
+    return f"{counts['correct']}/{len(valid)}, ties {counts['tie']}, mean margin {avg:.6g}"
 
 
 def changes(pairs, rule):
@@ -67,8 +67,8 @@ def mirrors(rows, rule):
             same.append(family)
     if not total:
         return "N/A"
-    return (f"ambele corecte {len(both)}/{total} {', '.join(both)}, "
-            f"aceeași formă {len(same)}/{total} {', '.join(same)}").strip()
+    return (f"both correct {len(both)}/{total} {', '.join(both)}, "
+            f"same form {len(same)}/{total} {', '.join(same)}").strip()
 
 
 def stability(rows):
@@ -81,7 +81,31 @@ def stability(rows):
         return "N/A"
     different = [uid for uid, (a, b) in repeated.items()
                  if any(a[k] != b[k] for k in ("correct", "incorrect"))]
-    return f"{len(repeated)-len(different)}/{len(repeated)} identice, diferențe · {', '.join(different) or 'niciuna'}"
+    return f"{len(repeated)-len(different)}/{len(repeated)} identical, differences · {', '.join(different) or 'none'}"
+
+
+def validate_row(row, expected):
+    """Replay the scoring step from the saved token log probabilities."""
+    key = f"{row.get('pair_id')} {row.get('condition')}"
+    if any(row.get(k) != value for k, value in expected.items() if k != "status"):
+        raise ValueError(f"Misaligned rows: {key}")
+    if row["status"] in ("failed", "unrun", "excluded"):
+        return
+    if row["status"] != "valid" or "reason" in expected:
+        raise ValueError(f"Ineligible score: {key}")
+
+    def replay(text):
+        side = "correct" if text == expected["texts"][expected["label"]] else "incorrect"
+        obs = row[side]
+        return {k: obs[k] for k in ("text", "token_ids", "logp")}
+
+    try:
+        evaluate(expected, replay)
+    except (ValueError, KeyError, TypeError) as error:
+        raise ValueError(f"Invalid observation: {key}") from error
+    for field, value in expected.items():
+        if row.get(field) != value:
+            raise ValueError(f"Inconsistent {field}: {key}")
 
 
 def report(runs):
@@ -90,7 +114,7 @@ def report(runs):
     pairs = runs[0]["pairs"]
     names = set()
     eligible = {}
-    lines = [f"# G4 · {len(pairs)} ID-uri · {' / '.join(run['config']['name'] for run in runs)}", ""]
+    lines = [f"# G4 · {len(pairs)} pairs · {' / '.join(run['config']['name'] for run in runs)}", ""]
     for run in runs:
         config, rows = run["config"], run["rows"]
         name = config["name"]
@@ -98,22 +122,21 @@ def report(runs):
             raise ValueError("Repeated model or different input pairs")
         names.add(name)
         expected = [r for p in pairs for r in prepare(p)]
-        if len(rows) != len(expected) or any(
-            row[k] != ref[k] for row, ref in zip(rows, expected)
-            for k in ("pair_id", "condition", "texts", "label", "unchanged_without_diacritics")
-        ):
+        if len(rows) != len(expected):
             raise ValueError("Misaligned rows")
-        lines.extend([f"## {name}", "", f"{config.get('model', name)} @ {config.get('model_revision', 'nerulat')}", ""])
+        for row, ref in zip(rows, expected):
+            validate_row(row, ref)
+        lines.extend([f"## {name}", "", f"{config.get('model', name)} @ {config.get('model_revision', 'unrun')}", ""])
         for condition in CONDITIONS:
             subset = [r for r in rows if r["condition"] == condition]
             counts = Counter(r["status"] for r in subset)
-            lines.append("### Cu scrierea originală" if condition == "original" else "### Fără diacritice")
+            lines.append("### Original spelling" if condition == "original" else "### Without diacritics")
             lines.append("")
             lines.append(", ".join(f"{k} {counts[k]}" for k in ("valid", "excluded", "failed", "unrun")))
             lines.append("")
             for rule in RULES:
-                lines.append(f"- {rule} · {summary(subset, rule)}. Oglinzi · {mirrors(subset, rule)}")
-            lines.extend(["", "| ID | Δ tokeni | Δ bytes | Marjă | Marjă/byte | Sumă → per byte | Schimbare |",
+                lines.append(f"- {rule} · {summary(subset, rule)}. Mirror pairs · {mirrors(subset, rule)}")
+            lines.extend(["", "| ID | Δ tokens | Δ bytes | Margin | Margin/byte | Sum → per byte | Change |",
                           "|---|---:|---:|---:|---:|---|---|"])
             valid = [r for r in subset if r["status"] == "valid"]
             flips = 0
@@ -128,21 +151,21 @@ def report(runs):
                 lines.append(f"| {uid} | {r['delta_tokens']} | {r['delta_bytes']} | {r['margin']:.7g} "
                              f"| {r['margin_per_byte']:.7g} | {a} → {b} | {change} |")
             rate = f"{flips}/{len(valid)}" if valid else "N/A"
-            lines.extend(["", f"Inversări la normalizarea per byte · {rate}", ""])
+            lines.extend(["", f"Flips after byte normalization · {rate}", ""])
         eligible[name] = compare(rows)
         controls = [r["pair_id"] for r in rows if r["condition"] == "original" and r["unchanged_without_diacritics"]]
-        lines.append("Controale fără schimbare · " + (", ".join(controls) or "niciunul"))
-        lines.append(f"\nRepetări pe controale · {stability(rows)}")
+        lines.append("Unchanged controls · " + (", ".join(controls) or "none"))
+        lines.append(f"\nRepeated controls · {stability(rows)}")
         lines.append("")
         for rule in RULES:
-            lines.append(f"- Diacritice ({rule}) · {changes(eligible[name], rule)}")
+            lines.append(f"- Diacritics ({rule}) · {changes(eligible[name], rule)}")
         lines.append("")
     if len(runs) > 1:
         common = set.intersection(*(set(group) for group in eligible.values()))
-        lines.extend(["## Subset comun cu text modificat", "", ", ".join(sorted(common)) or "N/A", ""])
+        lines.extend(["## Common subset with changed text", "", ", ".join(sorted(common)) or "N/A", ""])
         for name, group in eligible.items():
             selection = {uid: group[uid] for uid in sorted(common)}
-            lines.append(f"- {name} · ID-uri în afara subsetului · {', '.join(p['id'] for p in pairs if p['id'] not in common) or 'niciunul'}")
+            lines.append(f"- {name} · IDs outside the subset · {', '.join(p['id'] for p in pairs if p['id'] not in common) or 'none'}")
             for rule in RULES:
                 lines.append(f"- {name} ({rule}) · {changes(selection, rule)}")
     return "\n".join(lines) + "\n"

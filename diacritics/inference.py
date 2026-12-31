@@ -34,7 +34,33 @@ def score_tokens(model, prefix_id, ids):
     return logp.tolist()
 
 
-def load(name, device):
+def enable_fp32(model):
+    """Widen each Qwen stage for its forward pass, keeping activations in FP32."""
+    import torch
+
+    stages = [model.get_input_embeddings(), *model.model.layers,
+              model.model.norm, model.get_output_embeddings()]
+    if sum(p.numel() for stage in stages for p in stage.parameters()) != model.num_parameters():
+        raise ValueError("Expected separate Qwen stages with untied weights")
+    if any(p.dtype != torch.bfloat16 or p.device.type != "cpu" for p in model.parameters()):
+        raise ValueError("Expected CPU BF16 storage")
+    if any(b.dtype != torch.float32 for b in model.buffers() if b.is_floating_point()):
+        raise ValueError("Expected FP32 buffers")
+
+    def promote(module, inputs):
+        module.float()
+
+    def restore(module, inputs, output):
+        module.bfloat16()
+        if output is not None and (output if torch.is_tensor(output) else output[0]).dtype != torch.float32:
+            raise RuntimeError("Expected FP32 activations")
+
+    for stage in stages:
+        stage.register_forward_pre_hook(promote)
+        stage.register_forward_hook(restore, always_call=True)
+
+
+def load(name, device, *, fp32=False):
     import os
 
     # The FP32 checkpoint can otherwise queue several large casts at once.
@@ -44,6 +70,8 @@ def load(name, device):
     import transformers
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
+    if fp32 and (name, device) != ("qwen", "cpu"):
+        raise ValueError("FP32 replay requires Qwen on CPU")
     model_id, revision, prefix, prefix_id = MODELS[name]
     tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision)
     if tokenizer.convert_tokens_to_ids(prefix) != prefix_id:
@@ -74,6 +102,13 @@ def load(name, device):
                     device_map=placement, attention="eager", torch=str(torch.__version__),
                     transformers=transformers.__version__, accelerate=accelerate.__version__,
                     hardware=torch.cuda.get_device_name() if device == "cuda" else "CPU")
+
+    if fp32:
+        torch.set_float32_matmul_precision("highest")
+        enable_fp32(model)
+        metadata.update(dtype=str(torch.float32), storage_dtype=str(torch.bfloat16),
+                        threads=torch.get_num_threads(), matmul=torch.get_float32_matmul_precision(),
+                        compute="FP32 weights and activations, one module at a time")
 
     def observe(text):
         ids = encode(tokenizer, text, prefix, prefix_id)
