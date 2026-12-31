@@ -104,30 +104,63 @@ def score_pair(pair, observe, allow_pending=False):
             **compare(correct, incorrect)}
 
 
-def summarize(rows):
+def aggregate(scored):
     """Pairwise accuracy is wins / scored pairs. Ties count in the denominator only."""
-    scored = [r for r in rows if r["status"] == "valid"]
-    summary = {status: sum(r["status"] == status for r in rows)
-               for status in ("valid", "excluded", "failed", "unrun")}
-    summary["provisional"] = sum(r["provisional"] for r in scored)
+    result = {}
     for rule, margin in (("sum", "margin"), ("per_byte", "margin_per_byte")):
         prefs = [r["preference_" + rule] for r in scored]
-        summary[rule] = {
+        result[rule] = {
             "wins": prefs.count("correct"),
             "ties": prefs.count("tie"),
             "accuracy": prefs.count("correct") / len(prefs) if prefs else None,
             "mean_margin": math.fsum(r[margin] for r in scored) / len(scored) if scored else None,
         }
+    return result
+
+
+def summarize(rows):
+    """Aggregate confirmed pairs; pairs awaiting review are kept apart under "provisional"."""
+    scored = [r for r in rows if r["status"] == "valid"]
+    confirmed = [r for r in scored if not r["provisional"]]
+    provisional = [r for r in scored if r["provisional"]]
+    summary = {"valid": len(confirmed)}
+    for status in ("excluded", "failed", "unrun"):
+        summary[status] = sum(r["status"] == status for r in rows)
+    summary.update(aggregate(confirmed))
+    summary["provisional"] = {"scored": len(provisional), **aggregate(provisional)}
     return summary
 
 
-def load_model():
+def compute_in_fp32(model):
+    """Run a BF16 model in FP32, converting one module at a time to save memory.
+
+    BF16 to FP32 is exact, so this matches loading the whole checkpoint in FP32.
+    """
+    import torch
+
+    def widen(module, args):
+        module.float()
+
+    def restore(module, args, output):
+        module.to(torch.bfloat16)
+
+    base = model.model
+    base.embed_tokens.register_forward_hook(lambda module, args, output: output.float())
+    for module in (*base.layers, base.norm, model.lm_head):
+        module.register_forward_pre_hook(widen)
+        module.register_forward_hook(restore)
+
+
+def load_model(precision):
     import torch
     import transformers
 
     tokenizer = transformers.AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
     model = transformers.AutoModelForCausalLM.from_pretrained(
         MODEL, revision=REVISION, dtype=torch.bfloat16, attn_implementation="eager").eval()
+    compute_dtype = torch.float32 if precision == "fp32" else torch.bfloat16
+    if precision == "fp32":
+        compute_in_fp32(model)
     prefix_ids = tokenizer.encode(PREFIX, add_special_tokens=False)
     if len(prefix_ids) != 1:
         raise ValueError("The prefix must be a single token")
@@ -143,10 +176,13 @@ def load_model():
             raise ValueError("The text exceeds the model context")
         with torch.no_grad():
             logits = model(input_ids=torch.tensor([inputs]), use_cache=False).logits[0]
+        if logits.dtype != compute_dtype:
+            raise RuntimeError(f"Expected {compute_dtype} logits, got {logits.dtype}")
         return ids, pick_logps(torch.log_softmax(logits.float(), dim=-1), ids)
 
     config = {"model": MODEL, "model_revision": REVISION, "tokenizer_revision": REVISION,
-              "prefix": PREFIX, "dtype": str(model.dtype), "device": str(model.device),
+              "prefix": PREFIX, "precision": precision,
+              "storage_dtype": "torch.bfloat16", "device": str(model.device),
               "attention": "eager", "torch": torch.__version__,
               "transformers": transformers.__version__}
     return config, observe
@@ -157,6 +193,8 @@ def main():
     parser.add_argument("pairs", type=Path)
     parser.add_argument("output", type=Path, help="new JSON file; existing files are kept")
     parser.add_argument("--only", metavar="ID", help="score a single pair")
+    parser.add_argument("--precision", choices=("fp32", "bf16"), default="fp32",
+                        help="fp32 is the reference; bf16 is faster but varies by machine")
     parser.add_argument("--swap", action="store_true", help="exchange columns A and B first")
     parser.add_argument("--allow-pending", action="store_true",
                         help="also score pairs awaiting review, marked provisional")
@@ -171,7 +209,7 @@ def main():
     if args.swap:
         pairs = [swap(p) for p in pairs]
 
-    config, observe = load_model()
+    config, observe = load_model(args.precision)
     config.update(python=platform.python_version(), system=platform.system(),
                   machine=platform.machine(), swap=args.swap, only=args.only,
                   input_sha256=hashlib.sha256(args.pairs.read_bytes()).hexdigest())

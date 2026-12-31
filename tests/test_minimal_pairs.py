@@ -11,8 +11,15 @@ STRIP = str.maketrans("ăâîșțĂÂÎȘȚ", "aaistAAIST")
 PAIR = {"id": "x", "family": "x", "a": "Da.", "b": "Nuu.", "correct": "a",
         "review": {"original": "valid"}}
 
-# Correct column agreed at review. Add each new pair here as well as in pairs.jsonl.
-LABELS = {"acord-01": "a", "acord-02": "b"}
+# Expected correct column per ID. Update together with the JSONL files.
+LABELS = {
+    "acord-01": "a", "acord-02": "b",
+    "fi-01": "a", "fi-02": "b",
+    "adj-01": "a", "adj-02": "b",
+    "pos-01": "a", "pos-02": "b",
+    "pers-01": "a", "pers-02": "b",
+    "dem-01": "a", "dem-02": "b",
+}
 
 
 def fake_observe(text):
@@ -70,16 +77,34 @@ class ScoringTests(unittest.TestCase):
         self.assertEqual((summary["valid"], summary["failed"]), (2, 1))
         self.assertIsNone(summarize([failed])["sum"]["accuracy"])
 
+    def test_provisional_pairs_do_not_change_the_validated_summary(self):
+        win = score_pair(PAIR, fake_observe)
+        pending = {**PAIR, "correct": "b", "review": {"original": "pending"}, "reason": "wait"}
+        loss = score_pair(pending, fake_observe, allow_pending=True)
+        alone, mixed = summarize([win]), summarize([win, loss])
+        for key in ("valid", "sum", "per_byte"):
+            self.assertEqual(mixed[key], alone[key])
+        self.assertEqual(mixed["sum"]["accuracy"], 1.0)
+        self.assertEqual(mixed["provisional"]["scored"], 1)
+        self.assertEqual(mixed["provisional"]["sum"]["accuracy"], 0.0)
+        self.assertIsNone(summarize([loss])["sum"]["accuracy"])
+
 
 class PairFileTests(unittest.TestCase):
     def test_pairs(self):
         families = defaultdict(list)
-        pairs = read_pairs(ROOT / "minimal_pairs/pairs.jsonl")
+        example = read_pairs(ROOT / "minimal_pairs/example.jsonl")
+        benchmark = read_pairs(ROOT / "minimal_pairs/pairs.jsonl")
+        self.assertEqual(len(benchmark), 10)
+        pairs = example + benchmark
+        self.assertEqual(len({p["id"] for p in pairs}), len(pairs))
         self.assertEqual({p["id"]: p["correct"] for p in pairs}, LABELS)
         for p in pairs:
             with self.subTest(pair=p["id"]):
                 a, b = p["a"], p["b"]
                 self.assertEqual((a, b), (normalize(a), normalize(b)))
+                # Catches look-alikes such as ǎ (caron) typed instead of ă (breve).
+                self.assertTrue((a + b).translate(STRIP).isascii(), "Non-Romanian letter")
                 self.assertNotEqual(a.translate(STRIP), b.translate(STRIP))
                 self.assertNotEqual(a, a.translate(STRIP))
                 for key in ("phenomenon", "justification", "source"):
