@@ -1,0 +1,132 @@
+{
+  "cpu-bf16-neurograf": {
+    "name": "neurograf",
+    "python": "3.14.3",
+    "system": "Windows",
+    "input_sha256": "1ac9f579274f56227d91d1febb1d49fbae8ff9af7b638e742b00707302ea6a4a",
+    "only": null,
+    "prepare": false,
+    "swap": false,
+    "model": "Neurograf/Neurograf-6B-Instruct",
+    "model_revision": "de34b54ff33fd6d35df400cea128a50abc7698ce",
+    "tokenizer_revision": "de34b54ff33fd6d35df400cea128a50abc7698ce",
+    "prefix": "<|bos|>",
+    "prefix_id": 80174,
+    "dtype": "torch.bfloat16",
+    "device_map": {
+      "": "cpu"
+    },
+    "attention": "eager",
+    "torch": "2.13.0+cpu",
+    "transformers": "5.5.4",
+    "accelerate": "1.13.0",
+    "hardware": "CPU"
+  },
+  "cpu-bf16-qwen": {
+    "name": "qwen",
+    "python": "3.14.3",
+    "system": "Windows",
+    "input_sha256": "1ac9f579274f56227d91d1febb1d49fbae8ff9af7b638e742b00707302ea6a4a",
+    "only": null,
+    "prepare": false,
+    "swap": false,
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "model_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "tokenizer_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "prefix": "<|endoftext|>",
+    "prefix_id": 151643,
+    "dtype": "torch.bfloat16",
+    "device_map": {
+      "": "cpu"
+    },
+    "attention": "eager",
+    "torch": "2.13.0+cpu",
+    "transformers": "5.5.4",
+    "accelerate": "1.13.0",
+    "hardware": "CPU"
+  },
+  "t4-bf16-neurograf": {
+    "name": "neurograf",
+    "python": "3.13.18",
+    "system": "Linux",
+    "input_sha256": "1ac9f579274f56227d91d1febb1d49fbae8ff9af7b638e742b00707302ea6a4a",
+    "only": null,
+    "prepare": false,
+    "swap": false,
+    "model": "Neurograf/Neurograf-6B-Instruct",
+    "model_revision": "de34b54ff33fd6d35df400cea128a50abc7698ce",
+    "tokenizer_revision": "de34b54ff33fd6d35df400cea128a50abc7698ce",
+    "prefix": "<|bos|>",
+    "prefix_id": 80174,
+    "dtype": "torch.bfloat16",
+    "device_map": {
+      "": "cuda"
+    },
+    "attention": "eager",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.5.4",
+    "accelerate": "1.13.0",
+    "hardware": "Tesla T4"
+  },
+  "t4-bf16-qwen": {
+    "name": "qwen",
+    "python": "3.13.18",
+    "system": "Linux",
+    "input_sha256": "1ac9f579274f56227d91d1febb1d49fbae8ff9af7b638e742b00707302ea6a4a",
+    "only": null,
+    "prepare": false,
+    "swap": false,
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "model_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "tokenizer_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "prefix": "<|endoftext|>",
+    "prefix_id": 151643,
+    "dtype": "torch.bfloat16",
+    "device_map": {
+      "model.embed_tokens": "cpu",
+      "model.layers": 0,
+      "model.norm": 0,
+      "model.rotary_emb": 0,
+      "lm_head": 0
+    },
+    "attention": "eager",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.5.4",
+    "accelerate": "1.13.0",
+    "hardware": "Tesla T4"
+  },
+  "cpu-fp32-qwen": {
+    "name": "qwen",
+    "python": "3.14.3",
+    "system": "Windows",
+    "input_sha256": "1ac9f579274f56227d91d1febb1d49fbae8ff9af7b638e742b00707302ea6a4a",
+    "only": null,
+    "prepare": false,
+    "swap": false,
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "model_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "tokenizer_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "prefix": "<|endoftext|>",
+    "prefix_id": 151643,
+    "dtype": "torch.float32",
+    "device_map": {
+      "": "cpu"
+    },
+    "attention": "eager",
+    "torch": "2.13.0+cpu",
+    "transformers": "5.5.4",
+    "accelerate": "1.13.0",
+    "hardware": "CPU",
+    "selected_ids": [
+      "pos-01",
+      "pers-01"
+    ],
+    "conditions": [
+      "original"
+    ],
+    "storage_dtype": "torch.bfloat16",
+    "compute": "FP32 weights and activations, one module at a time",
+    "threads": 6,
+    "matmul": "highest"
+  }
+}

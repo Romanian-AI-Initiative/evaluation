@@ -1,0 +1,354 @@
+{
+  "config": {
+    "name": "qwen",
+    "python": "3.14.3",
+    "system": "Windows",
+    "input_sha256": "8c7b50a06f29a315d99fb8b90ccaf36d56ef860335ee116eb3fee1ad900efd4e",
+    "only": null,
+    "prepare": false,
+    "swap": true,
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "model_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "tokenizer_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "prefix": "<|endoftext|>",
+    "prefix_id": 151643,
+    "dtype": "torch.bfloat16",
+    "device_map": {
+      "": "cpu"
+    },
+    "attention": "eager",
+    "torch": "2.13.0+cpu",
+    "transformers": "5.5.4",
+    "accelerate": "1.13.0",
+    "hardware": "CPU"
+  },
+  "pairs": [
+    {
+      "id": "aux-01",
+      "family": "aux",
+      "a": "Elevul au venit.",
+      "b": "Elevul a venit.",
+      "correct": "b",
+      "review": {
+        "original": "valid",
+        "stripped": "valid"
+      }
+    },
+    {
+      "id": "aux-02",
+      "family": "aux",
+      "a": "Elevii au venit.",
+      "b": "Elevii a venit.",
+      "correct": "a",
+      "review": {
+        "original": "valid",
+        "stripped": "valid"
+      }
+    },
+    {
+      "id": "pair-01",
+      "family": "collision",
+      "a": "față",
+      "b": "fată",
+      "correct": null,
+      "review": {
+        "original": "ambiguous",
+        "stripped": "invalid"
+      },
+      "reason": "Control lexical fără context sau etichetă gramaticală."
+    }
+  ],
+  "rows": [
+    {
+      "pair_id": "aux-01",
+      "family": "aux",
+      "condition": "original",
+      "unchanged_without_diacritics": true,
+      "texts": {
+        "a": "Elevul au venit.",
+        "b": "Elevul a venit."
+      },
+      "label": "b",
+      "status": "valid",
+      "correct": {
+        "text": "Elevul a venit.",
+        "token_ids": [
+          36,
+          3449,
+          360,
+          264,
+          11208,
+          275,
+          13
+        ],
+        "logp": [
+          -7.092100620269775,
+          -5.2045063972473145,
+          -15.145634651184082,
+          -3.0341548919677734,
+          -6.98904275894165,
+          -0.0001003691868390888,
+          -6.661555290222168
+        ],
+        "tokens": 7,
+        "bytes_utf8": 15,
+        "logp_sum": -44.1270949790196
+      },
+      "incorrect": {
+        "text": "Elevul au venit.",
+        "token_ids": [
+          36,
+          3449,
+          360,
+          7906,
+          11208,
+          275,
+          13
+        ],
+        "logp": [
+          -7.092100620269775,
+          -5.2045063972473145,
+          -15.145634651184082,
+          -7.096654891967773,
+          -5.72908353805542,
+          -0.00011586471373448148,
+          -7.252141952514648
+        ],
+        "tokens": 7,
+        "bytes_utf8": 16,
+        "logp_sum": -47.52023791595275
+      },
+      "delta_tokens": 0,
+      "delta_bytes": -1,
+      "margin": 3.3931429369331454,
+      "margin_per_byte": 0.028208537812406398,
+      "preference_sum": "correct",
+      "preference_per_byte": "correct"
+    },
+    {
+      "pair_id": "aux-01",
+      "family": "aux",
+      "condition": "stripped",
+      "unchanged_without_diacritics": true,
+      "texts": {
+        "a": "Elevul au venit.",
+        "b": "Elevul a venit."
+      },
+      "label": "b",
+      "status": "valid",
+      "correct": {
+        "text": "Elevul a venit.",
+        "token_ids": [
+          36,
+          3449,
+          360,
+          264,
+          11208,
+          275,
+          13
+        ],
+        "logp": [
+          -7.092100620269775,
+          -5.2045063972473145,
+          -15.145634651184082,
+          -3.0341548919677734,
+          -6.98904275894165,
+          -0.0001003691868390888,
+          -6.661555290222168
+        ],
+        "tokens": 7,
+        "bytes_utf8": 15,
+        "logp_sum": -44.1270949790196
+      },
+      "incorrect": {
+        "text": "Elevul au venit.",
+        "token_ids": [
+          36,
+          3449,
+          360,
+          7906,
+          11208,
+          275,
+          13
+        ],
+        "logp": [
+          -7.092100620269775,
+          -5.2045063972473145,
+          -15.145634651184082,
+          -7.096654891967773,
+          -5.72908353805542,
+          -0.00011586471373448148,
+          -7.252141952514648
+        ],
+        "tokens": 7,
+        "bytes_utf8": 16,
+        "logp_sum": -47.52023791595275
+      },
+      "delta_tokens": 0,
+      "delta_bytes": -1,
+      "margin": 3.3931429369331454,
+      "margin_per_byte": 0.028208537812406398,
+      "preference_sum": "correct",
+      "preference_per_byte": "correct"
+    },
+    {
+      "pair_id": "aux-02",
+      "family": "aux",
+      "condition": "original",
+      "unchanged_without_diacritics": true,
+      "texts": {
+        "a": "Elevii au venit.",
+        "b": "Elevii a venit."
+      },
+      "label": "a",
+      "status": "valid",
+      "correct": {
+        "text": "Elevii au venit.",
+        "token_ids": [
+          36,
+          3449,
+          3808,
+          7906,
+          11208,
+          275,
+          13
+        ],
+        "logp": [
+          -7.092100620269775,
+          -5.2045063972473145,
+          -12.223759651184082,
+          -5.706446170806885,
+          -5.570347309112549,
+          -0.00013028726971242577,
+          -6.65755033493042
+        ],
+        "tokens": 7,
+        "bytes_utf8": 16,
+        "logp_sum": -42.45484077082074
+      },
+      "incorrect": {
+        "text": "Elevii a venit.",
+        "token_ids": [
+          36,
+          3449,
+          3808,
+          264,
+          11208,
+          275,
+          13
+        ],
+        "logp": [
+          -7.092100620269775,
+          -5.2045063972473145,
+          -12.223759651184082,
+          -6.143946170806885,
+          -10.310730934143066,
+          -0.007116209715604782,
+          -5.511821746826172
+        ],
+        "tokens": 7,
+        "bytes_utf8": 15,
+        "logp_sum": -46.4939817301929
+      },
+      "delta_tokens": 0,
+      "delta_bytes": 1,
+      "margin": 4.039140959372162,
+      "margin_per_byte": 0.446171233836564,
+      "preference_sum": "correct",
+      "preference_per_byte": "correct"
+    },
+    {
+      "pair_id": "aux-02",
+      "family": "aux",
+      "condition": "stripped",
+      "unchanged_without_diacritics": true,
+      "texts": {
+        "a": "Elevii au venit.",
+        "b": "Elevii a venit."
+      },
+      "label": "a",
+      "status": "valid",
+      "correct": {
+        "text": "Elevii au venit.",
+        "token_ids": [
+          36,
+          3449,
+          3808,
+          7906,
+          11208,
+          275,
+          13
+        ],
+        "logp": [
+          -7.092100620269775,
+          -5.2045063972473145,
+          -12.223759651184082,
+          -5.706446170806885,
+          -5.570347309112549,
+          -0.00013028726971242577,
+          -6.65755033493042
+        ],
+        "tokens": 7,
+        "bytes_utf8": 16,
+        "logp_sum": -42.45484077082074
+      },
+      "incorrect": {
+        "text": "Elevii a venit.",
+        "token_ids": [
+          36,
+          3449,
+          3808,
+          264,
+          11208,
+          275,
+          13
+        ],
+        "logp": [
+          -7.092100620269775,
+          -5.2045063972473145,
+          -12.223759651184082,
+          -6.143946170806885,
+          -10.310730934143066,
+          -0.007116209715604782,
+          -5.511821746826172
+        ],
+        "tokens": 7,
+        "bytes_utf8": 15,
+        "logp_sum": -46.4939817301929
+      },
+      "delta_tokens": 0,
+      "delta_bytes": 1,
+      "margin": 4.039140959372162,
+      "margin_per_byte": 0.446171233836564,
+      "preference_sum": "correct",
+      "preference_per_byte": "correct"
+    },
+    {
+      "pair_id": "pair-01",
+      "family": "collision",
+      "condition": "original",
+      "unchanged_without_diacritics": false,
+      "texts": {
+        "a": "față",
+        "b": "fată"
+      },
+      "label": null,
+      "status": "excluded",
+      "reason": "ambiguous",
+      "detail": "Control lexical fără context sau etichetă gramaticală."
+    },
+    {
+      "pair_id": "pair-01",
+      "family": "collision",
+      "condition": "stripped",
+      "unchanged_without_diacritics": false,
+      "texts": {
+        "a": "fata",
+        "b": "fata"
+      },
+      "label": null,
+      "status": "excluded",
+      "reason": "collision"
+    }
+  ]
+}

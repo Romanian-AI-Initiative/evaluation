@@ -1,0 +1,4 @@
+# The recorded input hashes cover the original line endings.
+protocol.jsonl text eol=lf
+results/tech.jsonl -text whitespace=cr-at-eol
+results/acord/input.jsonl -text

@@ -1,0 +1,176 @@
+{
+  "config": {
+    "name": "qwen",
+    "python": "3.14.3",
+    "system": "Windows",
+    "input_sha256": "7e3e4c51e9a21e55c473745c38136ef8da8027774e46b7d85dfd8276a6c74d53",
+    "only": null,
+    "prepare": false,
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "model_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "tokenizer_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "prefix": "<|endoftext|>",
+    "prefix_id": 151643,
+    "dtype": "torch.bfloat16",
+    "device_map": {
+      "": "cpu"
+    },
+    "attention": "eager",
+    "torch": "2.13.0+cpu",
+    "transformers": "5.5.4",
+    "accelerate": "1.13.0",
+    "hardware": "CPU"
+  },
+  "pairs": [
+    {
+      "id": "tech-01",
+      "family": "tech",
+      "a": "Fetița a venit.",
+      "b": "Fetița au venit.",
+      "correct": "a",
+      "review": {
+        "original": "valid",
+        "stripped": "valid"
+      },
+      "source": "Control tehnic sintetic G4, în afara protocolului și a setului #2."
+    }
+  ],
+  "rows": [
+    {
+      "pair_id": "tech-01",
+      "family": "tech",
+      "condition": "original",
+      "unchanged_without_diacritics": false,
+      "texts": {
+        "a": "Fetița a venit.",
+        "b": "Fetița au venit."
+      },
+      "label": "a",
+      "status": "valid",
+      "correct": {
+        "text": "Fetița a venit.",
+        "token_ids": [
+          37,
+          50898,
+          20838,
+          64,
+          264,
+          11208,
+          275,
+          13
+        ],
+        "logp": [
+          -6.935850620269775,
+          -11.027928352355957,
+          -6.800890922546387,
+          -0.813137948513031,
+          -3.0401978492736816,
+          -6.786693572998047,
+          -0.00012408917245920748,
+          -7.168876647949219
+        ],
+        "tokens": 8,
+        "bytes_utf8": 16,
+        "logp_sum": -42.57370000307856
+      },
+      "incorrect": {
+        "text": "Fetița au venit.",
+        "token_ids": [
+          37,
+          50898,
+          20838,
+          64,
+          7906,
+          11208,
+          275,
+          13
+        ],
+        "logp": [
+          -6.935850620269775,
+          -11.027928352355957,
+          -6.800890922546387,
+          -0.813137948513031,
+          -7.008947849273682,
+          -5.5564703941345215,
+          -0.0001538873475510627,
+          -10.017000198364258
+        ],
+        "tokens": 8,
+        "bytes_utf8": 17,
+        "logp_sum": -48.16038017280516
+      },
+      "delta_tokens": 0,
+      "delta_bytes": -1,
+      "margin": 5.5866801697266055,
+      "margin_per_byte": 0.17210728938436448,
+      "preference_sum": "correct",
+      "preference_per_byte": "correct"
+    },
+    {
+      "pair_id": "tech-01",
+      "family": "tech",
+      "condition": "stripped",
+      "unchanged_without_diacritics": false,
+      "texts": {
+        "a": "Fetita a venit.",
+        "b": "Fetita au venit."
+      },
+      "label": "a",
+      "status": "valid",
+      "correct": {
+        "text": "Fetita a venit.",
+        "token_ids": [
+          37,
+          295,
+          6255,
+          264,
+          11208,
+          275,
+          13
+        ],
+        "logp": [
+          -6.935850620269775,
+          -8.496678352355957,
+          -8.145668029785156,
+          -3.9799158573150635,
+          -7.902403354644775,
+          -0.47880297899246216,
+          -5.947603225708008
+        ],
+        "tokens": 7,
+        "bytes_utf8": 15,
+        "logp_sum": -41.8869224190712
+      },
+      "incorrect": {
+        "text": "Fetita au venit.",
+        "token_ids": [
+          37,
+          295,
+          6255,
+          7906,
+          11208,
+          275,
+          13
+        ],
+        "logp": [
+          -6.935850620269775,
+          -8.496678352355957,
+          -8.145668029785156,
+          -7.620540618896484,
+          -6.003946781158447,
+          -0.004034238401800394,
+          -5.834327697753906
+        ],
+        "tokens": 7,
+        "bytes_utf8": 16,
+        "logp_sum": -43.04104633862153
+      },
+      "delta_tokens": 0,
+      "delta_bytes": -1,
+      "margin": 1.1541239195503294,
+      "margin_per_byte": -0.10239609844090092,
+      "preference_sum": "correct",
+      "preference_per_byte": "incorrect"
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "config": {
+    "name": "neurograf",
+    "python": "3.14.3",
+    "system": "Windows",
+    "input_sha256": "7e3e4c51e9a21e55c473745c38136ef8da8027774e46b7d85dfd8276a6c74d53",
+    "only": null,
+    "prepare": false,
+    "model": "Neurograf/Neurograf-6B-Instruct",
+    "model_revision": "de34b54ff33fd6d35df400cea128a50abc7698ce",
+    "tokenizer_revision": "de34b54ff33fd6d35df400cea128a50abc7698ce",
+    "prefix": "<|bos|>",
+    "prefix_id": 80174,
+    "dtype": "torch.bfloat16",
+    "device_map": {
+      "": "cpu"
+    },
+    "attention": "eager",
+    "torch": "2.13.0+cpu",
+    "transformers": "5.5.4",
+    "accelerate": "1.13.0",
+    "hardware": "CPU"
+  },
+  "pairs": [
+    {
+      "id": "tech-01",
+      "family": "tech",
+      "a": "Fetița a venit.",
+      "b": "Fetița au venit.",
+      "correct": "a",
+      "review": {
+        "original": "valid",
+        "stripped": "valid"
+      },
+      "source": "Control tehnic sintetic G4, în afara protocolului și a setului #2."
+    }
+  ],
+  "rows": [
+    {
+      "pair_id": "tech-01",
+      "family": "tech",
+      "condition": "original",
+      "unchanged_without_diacritics": false,
+      "texts": {
+        "a": "Fetița a venit.",
+        "b": "Fetița au venit."
+      },
+      "label": "a",
+      "status": "valid",
+      "correct": {
+        "text": "Fetița a venit.",
+        "token_ids": [
+          4326,
+          40272,
+          260,
+          1978,
+          46
+        ],
+        "logp": [
+          -39.16598892211914,
+          -17.67000961303711,
+          -2.7098021507263184,
+          -8.081597328186035,
+          -15.030855178833008
+        ],
+        "tokens": 5,
+        "bytes_utf8": 16,
+        "logp_sum": -82.65825319290161
+      },
+      "incorrect": {
+        "text": "Fetița au venit.",
+        "token_ids": [
+          4326,
+          40272,
+          395,
+          1978,
+          46
+        ],
+        "logp": [
+          -39.16598892211914,
+          -17.67000961303711,
+          -18.037927627563477,
+          -7.838667392730713,
+          -12.601851463317871
+        ],
+        "tokens": 5,
+        "bytes_utf8": 17,
+        "logp_sum": -95.31444501876831
+      },
+      "delta_tokens": 0,
+      "delta_bytes": -1,
+      "margin": 12.6561918258667,
+      "margin_per_byte": 0.4405912353711967,
+      "preference_sum": "correct",
+      "preference_per_byte": "correct"
+    },
+    {
+      "pair_id": "tech-01",
+      "family": "tech",
+      "condition": "stripped",
+      "unchanged_without_diacritics": false,
+      "texts": {
+        "a": "Fetita a venit.",
+        "b": "Fetita au venit."
+      },
+      "label": "a",
+      "status": "valid",
+      "correct": {
+        "text": "Fetita a venit.",
+        "token_ids": [
+          4326,
+          4069,
+          260,
+          1978,
+          46
+        ],
+        "logp": [
+          -39.16598892211914,
+          -10.56649398803711,
+          -8.877450942993164,
+          -5.779652118682861,
+          -15.328811645507812
+        ],
+        "tokens": 5,
+        "bytes_utf8": 15,
+        "logp_sum": -79.71839761734009
+      },
+      "incorrect": {
+        "text": "Fetita au venit.",
+        "token_ids": [
+          4326,
+          4069,
+          395,
+          1978,
+          46
+        ],
+        "logp": [
+          -39.16598892211914,
+          -10.56649398803711,
+          -21.674325942993164,
+          -7.778807163238525,
+          -12.47176742553711
+        ],
+        "tokens": 5,
+        "bytes_utf8": 16,
+        "logp_sum": -91.65738344192505
+      },
+      "delta_tokens": 0,
+      "delta_bytes": -1,
+      "margin": 11.938985824584961,
+      "margin_per_byte": 0.41402662396430934,
+      "preference_sum": "correct",
+      "preference_per_byte": "correct"
+    }
+  ]
+}
