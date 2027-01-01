@@ -118,6 +118,11 @@ def report(runs):
     if not runs:
         raise ValueError("No inputs")
     pairs = runs[0]["pairs"]
+    seen = set()
+    for pair in pairs:
+        if pair["id"] in seen:
+            raise ValueError(f"Duplicate ID: {pair['id']}")
+        seen.add(pair["id"])
     reference = runs[0]["config"]
     names = set()
     eligible = {}

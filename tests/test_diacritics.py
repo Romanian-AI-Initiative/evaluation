@@ -94,6 +94,17 @@ class PilotTests(unittest.TestCase):
         p = dict(CONTROLS[0], review={"original": "valid", "stripped": "pending"}, reason="review")
         self.assertEqual(run([p], fixed)[1]["status"], "unrun")
 
+    def test_report_rejects_duplicate_pair_ids(self):
+        path = ROOT / "diacritics/results/acord/cpu/qwen.json"
+        saved = json.loads(path.read_bytes())
+        self.assertIn("stable 2/2", report([saved]))
+        saved["pairs"][1]["id"] = "acord-01"
+        for row in saved["rows"]:
+            if row["pair_id"] == "acord-02":
+                row["pair_id"] = "acord-01"
+        with self.assertRaisesRegex(ValueError, "Duplicate ID: acord-01"):
+            report([saved])
+
     def test_report_rejects_inconsistent_scores(self):
         pairs = read_pairs(ROOT / "diacritics/results/tech.jsonl")
         rows = run(pairs, lambda text: dict(fixed(text), logp=[-2.0 if " au " in text else -1.95]))
