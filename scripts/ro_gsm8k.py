@@ -1,6 +1,7 @@
 """Replay ro_gsm8k scoring on controlled integer formats. Python 3.10+, PyYAML."""
 
 from collections import Counter
+from decimal import Decimal
 import hashlib
 import json
 import re
@@ -49,15 +50,26 @@ def load_inputs():
     )
 
 
-def make_scorer(config):
-    """Mirror the pinned regex, take_first and exact_match on one prediction."""
+def make_extractor(config):
+    """Mirror the pinned regex and take_first on one prediction."""
     extract, first = config["filter_list"][0]["filter"]
-    metric = config["metric_list"][0]
-    if (extract["function"], first["function"], metric["metric"]) != (
-        "regex", "take_first", "exact_match"
-    ):
-        raise ValueError("Unexpected extraction or scoring rule")
+    if (extract["function"], first["function"]) != ("regex", "take_first"):
+        raise ValueError("Unexpected extraction rule")
     pattern = re.compile(extract["regex_pattern"])
+
+    def extract_answer(prediction):
+        hit = pattern.search(prediction)
+        return hit.group(1).strip() if hit else "[invalid]"
+
+    return extract_answer
+
+
+def make_scorer(config):
+    """Mirror the pinned extraction and exact_match on one prediction."""
+    extract_answer = make_extractor(config)
+    metric = config["metric_list"][0]
+    if metric["metric"] != "exact_match":
+        raise ValueError("Unexpected scoring rule")
 
     def normalize(text):
         for rule in metric["regexes_to_ignore"]:
@@ -65,11 +77,45 @@ def make_scorer(config):
         return text.lower() if metric["ignore_case"] else text
 
     def score(prediction, reference):
-        hit = pattern.search(prediction)
-        extracted = hit.group(1).strip() if hit else "[invalid]"
-        return normalize(extracted) == normalize(reference)
+        return normalize(extract_answer(prediction)) == normalize(reference)
 
     return score
+
+
+def parse_number(text, rule):
+    """Read one number under a stated convention. Return None if it is malformed."""
+    text = text.strip().rstrip(".,")  # Sentence punctuation after the number.
+    if re.fullmatch(r"-?[0-9]+", text):
+        return Decimal(text)
+    if re.fullmatch(r"-?[1-9][0-9]{0,2}(?:,[0-9]{3})+", text):
+        return Decimal(text.replace(",", ""))
+    if rule == "integer_dot_groups_thousands":
+        if re.fullmatch(r"-?[1-9][0-9]{0,2}(?:\.[0-9]{3})+", text):
+            return Decimal(text.replace(".", ""))
+    elif rule == "dot_is_decimal":
+        if re.fullmatch(r"-?(?:[0-9]+|[1-9][0-9]{0,2}(?:,[0-9]{3})+)\.[0-9]+", text):
+            return Decimal(text.replace(",", ""))
+    else:
+        raise ValueError(f"Unknown numeric rule: {rule}")
+    return None
+
+
+def numeric_verdict(extracted, reference, rule):
+    """Compare values as equal, different or review. Never replaces the strict score.
+
+    With an unspecified rule, a verdict stands only if both readings of the
+    period agree. An unreadable reference always needs review.
+    """
+    if rule == "unspecified":
+        verdicts = {
+            numeric_verdict(extracted, reference, known)
+            for known in ("integer_dot_groups_thousands", "dot_is_decimal")
+        }
+        return verdicts.pop() if len(verdicts) == 1 else "review"
+    expected = parse_number(reference, rule)
+    if expected is None:
+        return "review"
+    return "equal" if parse_number(extracted, rule) == expected else "different"
 
 
 def split_reference(answer):
@@ -122,16 +168,22 @@ def main():
         counts = marker_counts(records)
         print(f"{split}: ###={counts['###']}, ####={counts['####']}, total={sum(counts.values())}")
 
+    extract_answer = make_extractor(config)
     score = make_scorer(config)
     totals = Counter()
     dots_rejected = Counter()
-    print("id\tro_reference\tplain_digits\tscore")
+    print("id\tro_reference\tplain_digits\tscore\tnumeric")
     for i, reference, formats in cases(ro, en):
         for name, answer in formats.items():
             passed = score("#### " + answer, reference)
             totals[name] += int(passed)
             if name == "digits" and not passed:
-                print(i, formats["reference"], answer, 0, sep="\t")
+                # cases() has confirmed the integer value against the EN source.
+                verdict = numeric_verdict(
+                    extract_answer("#### " + answer), formats["reference"],
+                    "integer_dot_groups_thousands",
+                )
+                print(i, formats["reference"], answer, 0, verdict, sep="\t")
             if name == "dots" and not passed:
                 style = "commas" if "," in formats["reference"] else "digits"
                 dots_rejected[style] += 1
