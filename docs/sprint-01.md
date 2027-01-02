@@ -46,7 +46,7 @@ Share one complete input and output on 30 December. Check independent reproducti
 
 ## [#12 · Safety, robustness and adversarial evaluation](https://github.com/Romanian-AI-Initiative/evaluation/issues/12)
 
-**Ciprian Florea** · Review by Lucian · [Draft PR #7](https://github.com/Romanian-AI-Initiative/evaluation/pull/7)
+**Ciprian Florea** · Review by Lucian · [Issue #12](https://github.com/Romanian-AI-Initiative/evaluation/issues/12)
 
 - Audit the reported 42-probe refusal baseline. Add regression cases for false task credit, marker handling, mismatched rubrics and missing seeds.
 - On matched clean and attacked examples, report per-seed coverage, security, utility, secure task completion, refusal and utility loss. Include an offline reproduction command.
