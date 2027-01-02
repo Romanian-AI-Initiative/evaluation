@@ -10,7 +10,7 @@ How often does a model change its preferred sentence when we remove Romanian dia
 - [Pilot protocol](docs/protocol.md) defines the comparisons, metrics and exclusions for the minimal pairs. See the [sample result](examples/pair-result.json) and [controls](examples/controls.jsonl). Files in `examples/` are synthetic.
 - [Numeric scoring in ro_gsm8k](docs/ro-gsm8k.md) documents nine regression cases and the fields used for integrity checks.
 - [G2–G4 data integrity protocol](docs/data-integrity-protocol.md) describes how to investigate overlap and report coverage.
-- [Safety pilot proposal](https://github.com/Romanian-AI-Initiative/evaluation/pull/7) separates security from task utility.
+- [Security and task utility](safety_utility/README.md) scores paired clean and attacked responses on synthetic controls.
 - [Contributing](CONTRIBUTING.md) covers the review process, language convention and evidence required for experiments.
 
 ## Run the local checks
